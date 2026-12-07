@@ -1,5 +1,13 @@
 import 'package:rest4more/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rest4more/data/database/app_database.dart';
+import 'package:rest4more/l10n/format.dart';
+import 'package:rest4more/providers/repository_providers.dart';
+
+import 'custom_moment_detail_screen.dart';
+import 'custom_moment_form_screen.dart';
+import 'custom_moment_widgets.dart';
 
 import 'today_screen.dart' show RestPalette, RestType;
 import 'moment_intro_screen.dart';
@@ -9,16 +17,16 @@ import 'session_setup_screen.dart';
 import 'tag_moment_screen.dart';
 import 'moments_widgets.dart';
 
-class MomentsScreen extends StatefulWidget {
+class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key, this.onStartFocus});
 
   final VoidCallback? onStartFocus;
 
   @override
-  State<MomentsScreen> createState() => _MomentsScreenState();
+  ConsumerState<MomentsScreen> createState() => _MomentsScreenState();
 }
 
-class _MomentsScreenState extends State<MomentsScreen> {
+class _MomentsScreenState extends ConsumerState<MomentsScreen> {
   String? _selected;
 
   void _open(String id, WidgetBuilder builder) {
@@ -31,6 +39,121 @@ class _MomentsScreenState extends State<MomentsScreen> {
   void _startRun(FocusSetup setup) {
     Navigator.of(context).pushReplacement<void, void>(
       MaterialPageRoute<void>(builder: (_) => SessionRunScreen(setup: setup)),
+    );
+  }
+
+  /// Start een eigen moment. De detailpagina wordt vervangen door de lopende
+  /// sessie.
+  void _startCustom(CustomMoment moment) {
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute<void>(builder: (_) => SessionRunScreen(custom: moment)),
+    );
+  }
+
+  void _create() {
+    setState(() => _selected = 'create');
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const CustomMomentFormScreen()),
+    );
+  }
+
+  List<Widget> _customSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final customs = ref.watch(customMomentsProvider).value ?? const [];
+    return [
+      const SizedBox(height: 20),
+      Semantics(
+        header: true,
+        child: Text(
+          l10n.yourMoments.toUpperCase(),
+          style: RestType.sans(
+            13,
+            color: RestPalette.accent,
+            weight: FontWeight.w600,
+          ).copyWith(letterSpacing: 1.2),
+        ),
+      ),
+      const SizedBox(height: 10),
+      for (final m in customs) ...[
+        _momentCard(
+          id: 'custom-${m.id}',
+          title: m.name,
+          icon: Icon(
+            customMomentIconData(m.icon),
+            color: RestPalette.primary,
+            size: 22,
+          ),
+          description: m.description,
+          pills: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              MomentPill(label: l10n.customMomentPill, filled: true),
+              MomentPill(
+                label: localizedDuration(l10n, m.minutes),
+                icon: Icons.schedule,
+              ),
+            ],
+          ),
+          builder: (_) => CustomMomentDetailScreen(
+            momentId: m.id,
+            onStart: _startCustom,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      _createCard(context),
+    ];
+  }
+
+  Widget _createCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: DashedOutline(
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _create,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: const BoxDecoration(
+                      color: RestPalette.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.add,
+                      color: RestPalette.background,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.createMomentTitle, style: RestType.serif(23)),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.createMomentHint,
+                          style: RestType.sans(14, color: RestPalette.accent),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -115,6 +238,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                     next: (_) => const SavedMorningScreen(),
                   ),
                 ),
+                ..._customSection(context),
               ],
             ),
           ),
@@ -126,8 +250,10 @@ class _MomentsScreenState extends State<MomentsScreen> {
   Widget _momentCard({
     required String id,
     required String title,
-    required int iconIndex,
-    required String description,
+    int iconIndex = 0,
+    Widget? icon,
+    required String? description,
+    Widget? pills,
     required WidgetBuilder builder,
   }) {
     final selected = _selected == id;
@@ -169,21 +295,28 @@ class _MomentsScreenState extends State<MomentsScreen> {
                       AnimatedScale(
                         scale: selected ? 1.12 : 1,
                         duration: const Duration(milliseconds: 220),
-                        child: RestMomentIcon(
-                          index: iconIndex,
-                          color: RestPalette.primary,
-                          size: 20,
-                        ),
+                        child: icon ??
+                            RestMomentIcon(
+                              index: iconIndex,
+                              color: RestPalette.primary,
+                              size: 20,
+                            ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: RestType.sans(14, color: RestPalette.accent),
-                  ),
+                  if (pills != null) ...[
+                    const SizedBox(height: 8),
+                    pills,
+                  ],
+                  if (description != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: RestType.sans(14, color: RestPalette.accent),
+                    ),
+                  ],
                   const SizedBox(height: 2),
                   SizedBox(
                     width: double.infinity,

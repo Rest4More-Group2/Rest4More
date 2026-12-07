@@ -176,7 +176,7 @@ void main() {
           .save(block.id, Uint8List.fromList([1, 2, 3]));
       final json = jsonDecode(await local.exportAsJson()) as Map;
 
-      expect(json['schema_version'], 5);
+      expect(json['schema_version'], 6);
       for (final table in [
         'profiles',
         'consent_records',
@@ -190,6 +190,7 @@ void main() {
         'programme_days',
         'local_notifications',
         'session_end_reasons',
+        'custom_moments',
         'entitlements',
       ]) {
         expect(json.containsKey(table), isTrue, reason: table);

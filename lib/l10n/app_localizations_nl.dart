@@ -2334,4 +2334,163 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get nfcGuideOneGentleTap => 'Eén zachte tik';
+
+  @override
+  String get customMomentFallbackName => 'Mijn moment';
+
+  @override
+  String get customMomentPill => 'Mijn moment';
+
+  @override
+  String get yourMoments => 'Jouw momenten';
+
+  @override
+  String get createMomentTitle => 'Maak je eigen moment';
+
+  @override
+  String get createMomentHint =>
+      'Kies een naam, een icoon en hoe lang het duurt.';
+
+  @override
+  String get newMomentTitle => 'Nieuw moment';
+
+  @override
+  String get editMomentTitle => 'Moment aanpassen';
+
+  @override
+  String get newMomentSubtitle =>
+      'Maak een moment rond wat jou helpt tot rust te komen.';
+
+  @override
+  String get momentNameLabel => 'Naam';
+
+  @override
+  String get momentNameHint => 'bijv. Rustig na het studeren';
+
+  @override
+  String get momentNameRequired => 'Geef je moment een naam om het te bewaren.';
+
+  @override
+  String get momentDescriptionLabel => 'Omschrijving · optioneel';
+
+  @override
+  String get momentDescriptionHint => 'Waar is dit moment voor?';
+
+  @override
+  String get momentIconLabel => 'Icoon';
+
+  @override
+  String get momentIconSprout => 'Kiemplant';
+
+  @override
+  String get momentIconBook => 'Boek';
+
+  @override
+  String get momentIconMoon => 'Maan';
+
+  @override
+  String get momentIconSun => 'Zon';
+
+  @override
+  String get momentIconHeadphones => 'Koptelefoon';
+
+  @override
+  String get momentIconWind => 'Wind';
+
+  @override
+  String get customDurationNote =>
+      'Elke duur van 1 minuut tot 2 uur. Tik om bij te stellen.';
+
+  @override
+  String get customMomentAppsNote => 'Alleen voor dit moment.';
+
+  @override
+  String get saveMoment => 'Moment bewaren';
+
+  @override
+  String get durationLabel => 'Duur';
+
+  @override
+  String get durationSheetTitle => 'Hoe lang?';
+
+  @override
+  String get durationSheetSubtitle => 'Scrol door de uren en minuten.';
+
+  @override
+  String durationSheetNote(String min, String max) {
+    return 'Momenten duren van $min tot $max. Op $max staan de minuten vast op 00, zodat je niet voorbij de grens kunt kiezen.';
+  }
+
+  @override
+  String durationSet(String duration) {
+    return '$duration instellen';
+  }
+
+  @override
+  String get durationWheelHours => 'Uren';
+
+  @override
+  String get durationWheelMinutes => 'Minuten';
+
+  @override
+  String endsAfterDuration(String duration) {
+    return 'Eindigt na $duration. Eerder stoppen vraagt eerst om bevestiging en wordt vastgelegd als eerder gestopt.';
+  }
+
+  @override
+  String get yourSetup => 'Jouw instellingen';
+
+  @override
+  String get appsBlockedLabel => 'Geblokkeerde apps';
+
+  @override
+  String get appsBlockedNone => 'Geen';
+
+  @override
+  String get editAction => 'Aanpassen';
+
+  @override
+  String get deleteAction => 'Verwijderen';
+
+  @override
+  String get startMoment => 'Moment starten';
+
+  @override
+  String deleteMomentTitle(String name) {
+    return '“$name” verwijderen?';
+  }
+
+  @override
+  String get deleteMomentBody =>
+      'Dit verwijdert het moment en zijn instellingen. Sessies die je al deed blijven in Voortgang staan.';
+
+  @override
+  String get deleteMomentConfirm => 'Moment verwijderen';
+
+  @override
+  String get keepIt => 'Houden';
+
+  @override
+  String get discardChangesTitle => 'Wijzigingen weggooien?';
+
+  @override
+  String get discardChangesBody =>
+      'Je wijzigingen aan dit moment worden niet bewaard.';
+
+  @override
+  String get discardAction => 'Weggooien';
+
+  @override
+  String appsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsBlockedChosen => 'Gekozen';
 }

@@ -40,15 +40,27 @@ Future<List<PickableApp>> loadInstalledApps() async {
 
 /// Appkiezer voor één moment (Android). De keuze wordt bewaard in het
 /// blokkeerprofiel van dat moment, los van de andere momenten.
+///
+/// Met [selection] bewaart de kiezer niets zelf: hij begint met die keuze en
+/// geeft de nieuwe keuze aan [onChosen]. Zo bewaart het formulier van
+/// een eigen moment de apps pas bij "Save moment".
 class MomentAppPickerScreen extends ConsumerStatefulWidget {
   const MomentAppPickerScreen({
     super.key,
     required this.kind,
     this.loadApps = loadInstalledApps,
+    this.selection,
+    this.onChosen,
+    this.momentName,
   });
 
   final MomentKind kind;
   final AppLoader loadApps;
+  final Set<String>? selection;
+  final ValueChanged<Set<String>>? onChosen;
+
+  /// De naam in de titel; standaard de naam van [kind].
+  final String? momentName;
 
   @override
   ConsumerState<MomentAppPickerScreen> createState() =>
@@ -74,13 +86,18 @@ class _MomentAppPickerScreenState extends ConsumerState<MomentAppPickerScreen> {
       _failed = false;
     });
     try {
-      final service = ref.read(momentProfileServiceProvider);
-      final profile = await service.ensure(widget.kind);
+      final chosen = widget.selection ??
+          MomentProfileService.androidPackages(
+            await ref.read(momentProfileServiceProvider).ensure(widget.kind),
+          );
       final apps = await widget.loadApps();
       if (!mounted) return;
+      // Een app die niet meer op het toestel staat, telt niet mee en wordt
+      // bij het bewaren weggelaten.
+      final installed = {for (final a in apps) a.id};
       setState(() {
         _apps = apps;
-        _selected = MomentProfileService.androidPackages(profile);
+        _selected = chosen.where(installed.contains).toSet();
         _loading = false;
       });
     } on Object {
@@ -94,6 +111,11 @@ class _MomentAppPickerScreenState extends ConsumerState<MomentAppPickerScreen> {
   }
 
   Future<void> _save() async {
+    if (widget.selection != null) {
+      widget.onChosen?.call(_selected);
+      Navigator.pop(context);
+      return;
+    }
     await ref
         .read(momentProfileServiceProvider)
         .saveAndroidPackages(widget.kind, _selected);
@@ -113,7 +135,10 @@ class _MomentAppPickerScreenState extends ConsumerState<MomentAppPickerScreen> {
         foregroundColor: RestPalette.primary,
         elevation: 0,
         title: Text(
-          AppLocalizations.of(context).appsForMoment(momentKindName(AppLocalizations.of(context), widget.kind)),
+          AppLocalizations.of(context).appsForMoment(
+            widget.momentName ??
+                momentKindName(AppLocalizations.of(context), widget.kind),
+          ),
           style: RestType.serif(26),
         ),
       ),

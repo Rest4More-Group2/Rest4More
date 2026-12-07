@@ -7,6 +7,7 @@ import 'package:rest4more/screens/session_setup_screen.dart';
 import 'package:rest4more/screens/morning_screen.dart';
 import 'package:rest4more/screens/moments_screen.dart';
 
+import 'duration_test_support.dart';
 import 'onboarding_test_support.dart';
 
 void main() {
@@ -51,22 +52,24 @@ void main() {
     expect(started?.minutes, 90);
   });
 
-  screenTest('Focus: eigen duur kies je met de tijdkiezer, per minuut',
+  screenTest('Focus: eigen duur kies je met de rollen, per minuut',
       (tester) async {
     FocusSetup? started;
     await pumpScreen(tester, SessionSetupScreen(onStart: (s) => started = s));
     await tester.tap(find.text('Custom'));
     await tester.pump();
-    await tester.tap(find.text('00:30'));
+    expect(find.text('30 min'), findsOneWidget);
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    expect(find.text('How long?'), findsOneWidget);
+    // Focus mag tot 4 uur.
+    expect(find.textContaining('from 1 min to 4 h'), findsOneWidget);
+    await scrollWheel(tester, 'Hours', 1);
+    await scrollWheel(tester, 'Minutes', -23);
+    expect(find.text('Set 1 h 07 min'), findsOneWidget);
+    await tester.tap(find.text('Set 1 h 07 min'));
     await tester.pumpAndSettle();
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), '01');
-    await tester.enterText(fields.at(1), '07');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('01:07'), findsOneWidget);
+    expect(find.text('1 h 07 min'), findsOneWidget);
     await tester.tap(find.text('Start Focus'));
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));

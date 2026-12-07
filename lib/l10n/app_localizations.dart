@@ -3943,6 +3943,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One gentle tap'**
   String get nfcGuideOneGentleTap;
+
+  /// No description provided for @customMomentFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'My moment'**
+  String get customMomentFallbackName;
+
+  /// No description provided for @customMomentPill.
+  ///
+  /// In en, this message translates to:
+  /// **'My moment'**
+  String get customMomentPill;
+
+  /// No description provided for @yourMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'Your moments'**
+  String get yourMoments;
+
+  /// No description provided for @createMomentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own moment'**
+  String get createMomentTitle;
+
+  /// No description provided for @createMomentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a name, an icon and how long it lasts.'**
+  String get createMomentHint;
+
+  /// No description provided for @newMomentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New moment'**
+  String get newMomentTitle;
+
+  /// No description provided for @editMomentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit moment'**
+  String get editMomentTitle;
+
+  /// No description provided for @newMomentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape a moment around what helps you unwind.'**
+  String get newMomentSubtitle;
+
+  /// No description provided for @momentNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get momentNameLabel;
+
+  /// No description provided for @momentNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Study wind-down'**
+  String get momentNameHint;
+
+  /// No description provided for @momentNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your moment a name to save it.'**
+  String get momentNameRequired;
+
+  /// No description provided for @momentDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description · optional'**
+  String get momentDescriptionLabel;
+
+  /// No description provided for @momentDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this moment for?'**
+  String get momentDescriptionHint;
+
+  /// No description provided for @momentIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get momentIconLabel;
+
+  /// No description provided for @momentIconSprout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprout'**
+  String get momentIconSprout;
+
+  /// No description provided for @momentIconBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get momentIconBook;
+
+  /// No description provided for @momentIconMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon'**
+  String get momentIconMoon;
+
+  /// No description provided for @momentIconSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get momentIconSun;
+
+  /// No description provided for @momentIconHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get momentIconHeadphones;
+
+  /// No description provided for @momentIconWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get momentIconWind;
+
+  /// No description provided for @customDurationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Any length from 1 minute to 2 hours. Tap to fine-tune.'**
+  String get customDurationNote;
+
+  /// No description provided for @customMomentAppsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used for this moment.'**
+  String get customMomentAppsNote;
+
+  /// No description provided for @saveMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save moment'**
+  String get saveMoment;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get durationLabel;
+
+  /// No description provided for @durationSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long?'**
+  String get durationSheetTitle;
+
+  /// No description provided for @durationSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll the hours and minutes.'**
+  String get durationSheetSubtitle;
+
+  /// No description provided for @durationSheetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Moments run from {min} to {max}. At {max}, minutes lock to 00, so nothing past the limit can be picked.'**
+  String durationSheetNote(String min, String max);
+
+  /// No description provided for @durationSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {duration}'**
+  String durationSet(String duration);
+
+  /// No description provided for @durationWheelHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get durationWheelHours;
+
+  /// No description provided for @durationWheelMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get durationWheelMinutes;
+
+  /// No description provided for @endsAfterDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends after {duration}. Stopping early asks you to confirm first and is logged as stopped early.'**
+  String endsAfterDuration(String duration);
+
+  /// No description provided for @yourSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your setup'**
+  String get yourSetup;
+
+  /// No description provided for @appsBlockedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps blocked'**
+  String get appsBlockedLabel;
+
+  /// No description provided for @appsBlockedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get appsBlockedNone;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @startMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Start moment'**
+  String get startMoment;
+
+  /// No description provided for @deleteMomentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteMomentTitle(String name);
+
+  /// No description provided for @deleteMomentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the moment and its settings. Sessions you already did stay in Progress.'**
+  String get deleteMomentBody;
+
+  /// No description provided for @deleteMomentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete moment'**
+  String get deleteMomentConfirm;
+
+  /// No description provided for @keepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepIt;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this moment won\'t be saved.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardAction;
+
+  /// No description provided for @appsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
+  String appsCount(int count);
+
+  /// No description provided for @appsBlockedChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen'**
+  String get appsBlockedChosen;
 }
 
 class _AppLocalizationsDelegate

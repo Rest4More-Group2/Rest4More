@@ -2313,4 +2313,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nfcGuideOneGentleTap => 'One gentle tap';
+
+  @override
+  String get customMomentFallbackName => 'My moment';
+
+  @override
+  String get customMomentPill => 'My moment';
+
+  @override
+  String get yourMoments => 'Your moments';
+
+  @override
+  String get createMomentTitle => 'Create your own moment';
+
+  @override
+  String get createMomentHint => 'Pick a name, an icon and how long it lasts.';
+
+  @override
+  String get newMomentTitle => 'New moment';
+
+  @override
+  String get editMomentTitle => 'Edit moment';
+
+  @override
+  String get newMomentSubtitle =>
+      'Shape a moment around what helps you unwind.';
+
+  @override
+  String get momentNameLabel => 'Name';
+
+  @override
+  String get momentNameHint => 'e.g. Study wind-down';
+
+  @override
+  String get momentNameRequired => 'Give your moment a name to save it.';
+
+  @override
+  String get momentDescriptionLabel => 'Description · optional';
+
+  @override
+  String get momentDescriptionHint => 'What is this moment for?';
+
+  @override
+  String get momentIconLabel => 'Icon';
+
+  @override
+  String get momentIconSprout => 'Sprout';
+
+  @override
+  String get momentIconBook => 'Book';
+
+  @override
+  String get momentIconMoon => 'Moon';
+
+  @override
+  String get momentIconSun => 'Sun';
+
+  @override
+  String get momentIconHeadphones => 'Headphones';
+
+  @override
+  String get momentIconWind => 'Wind';
+
+  @override
+  String get customDurationNote =>
+      'Any length from 1 minute to 2 hours. Tap to fine-tune.';
+
+  @override
+  String get customMomentAppsNote => 'Only used for this moment.';
+
+  @override
+  String get saveMoment => 'Save moment';
+
+  @override
+  String get durationLabel => 'Duration';
+
+  @override
+  String get durationSheetTitle => 'How long?';
+
+  @override
+  String get durationSheetSubtitle => 'Scroll the hours and minutes.';
+
+  @override
+  String durationSheetNote(String min, String max) {
+    return 'Moments run from $min to $max. At $max, minutes lock to 00, so nothing past the limit can be picked.';
+  }
+
+  @override
+  String durationSet(String duration) {
+    return 'Set $duration';
+  }
+
+  @override
+  String get durationWheelHours => 'Hours';
+
+  @override
+  String get durationWheelMinutes => 'Minutes';
+
+  @override
+  String endsAfterDuration(String duration) {
+    return 'Ends after $duration. Stopping early asks you to confirm first and is logged as stopped early.';
+  }
+
+  @override
+  String get yourSetup => 'Your setup';
+
+  @override
+  String get appsBlockedLabel => 'Apps blocked';
+
+  @override
+  String get appsBlockedNone => 'None';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get startMoment => 'Start moment';
+
+  @override
+  String deleteMomentTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get deleteMomentBody =>
+      'This removes the moment and its settings. Sessions you already did stay in Progress.';
+
+  @override
+  String get deleteMomentConfirm => 'Delete moment';
+
+  @override
+  String get keepIt => 'Keep it';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesBody =>
+      'Your changes to this moment won\'t be saved.';
+
+  @override
+  String get discardAction => 'Discard';
+
+  @override
+  String appsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsBlockedChosen => 'Chosen';
 }

@@ -7,6 +7,7 @@ import 'enums.dart';
 import 'tables/accessories.dart';
 import 'tables/block_profiles.dart';
 import 'tables/consent_records.dart';
+import 'tables/custom_moments.dart';
 import 'tables/entitlements.dart';
 import 'tables/focus_sessions.dart';
 import 'tables/ios_selections.dart';
@@ -40,13 +41,14 @@ part 'app_database.g.dart';
   SyncCursors,
   MomentPlans,
   SessionEndReasons,
+  CustomMoments,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? openAppDatabase());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -86,6 +88,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             // v5: lokale redenen voor eerder stoppen.
             await m.createTable(sessionEndReasons);
+          }
+          if (from < 6) {
+            // v6: lokale eigen momenten.
+            await m.createTable(customMoments);
           }
         },
         beforeOpen: (details) async {

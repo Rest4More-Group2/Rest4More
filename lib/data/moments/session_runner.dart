@@ -17,10 +17,15 @@ class RunningSession {
     required this.startedAt,
     required this.planned,
     this.pauses = const [],
+    this.blockProfileId,
   });
 
   final String id;
   final MomentKind kind;
+
+  /// Het blokkeerprofiel van de sessie. Bij een eigen moment wijst dit naar
+  /// dat moment.
+  final String? blockProfileId;
   final DateTime startedAt;
 
   /// Hoe lang de sessie zonder pauzes duurt.
@@ -135,6 +140,7 @@ class SessionRunner {
       startedAt: s.startedAt,
       planned: Duration(seconds: seconds),
       pauses: pausesFromEvents(s.events),
+      blockProfileId: s.blockProfileId,
     );
   }
 
@@ -181,7 +187,7 @@ class SessionRunner {
     );
     await _sessions.transition(session.id, SessionState.activating);
     try {
-      await _blocking.setBlocking(kind, true);
+      await _blocking.setBlocking(kind, true, profileId: blockProfileId);
     } on Object catch (e) {
       await _sessions.finish(
         session.id,
