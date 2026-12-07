@@ -72,6 +72,16 @@ abstract class ReminderScheduler {
   Stream<String> get sessionEndTaps;
   Stream<EveningReminderTap> get eveningReminderTaps;
 
+  Stream<int> get morningReminderTaps;
+  Future<int?> launchedFromMorningReminder();
+
+  Future<void> setMorningReminder({
+  required int weekday,
+  required int? wakeMinutes,
+  required String title,
+  required String body,
+  });
+
   Future<void> replaceAll(List<DailyReminder> reminders);
   Future<void> cancelDailyReminders();
   Future<void> cancelAll();
@@ -123,6 +133,79 @@ class LocalReminderScheduler implements ReminderScheduler {
   final _taps = StreamController<int>.broadcast();
   final _sessionEndTaps = StreamController<String>.broadcast();
   final _eveningReminderTaps = StreamController<EveningReminderTap>.broadcast();
+
+  static const _morningIdBase = 1100000000;
+static const _morningPrefix = 'morning-routine:';
+
+final _morningTaps = StreamController<int>.broadcast();
+
+@override
+Stream<int> get morningReminderTaps => _morningTaps.stream;
+
+int? _morningWeekday(String? payload) {
+  if (payload == null || !payload.startsWith(_morningPrefix)) return null;
+  final day = int.tryParse(payload.substring(_morningPrefix.length));
+  return day != null && day >= 1 && day <= 7 ? day : null;
+}
+
+@override
+Future<int?> launchedFromMorningReminder() async {
+  final response = await _launchResponse();
+  return _morningWeekday(response?.payload);
+}
+
+@override
+Future<void> setMorningReminder({
+  required int weekday,
+  required int? wakeMinutes,
+  required String title,
+  required String body,
+}) async {
+  await _init();
+  final id = _morningIdBase + weekday;
+
+  if (wakeMinutes == null) {
+    await _plugin.cancel(id: id);
+    return;
+  }
+
+  await _useDeviceTimeZone();
+  final now = tz.TZDateTime.now(tz.local);
+  final daysAhead = (weekday - now.weekday) % 7;
+
+  tz.TZDateTime occurrence(int offset) => tz.TZDateTime(
+    tz.local,
+    now.year,
+    now.month,
+    now.day + offset,
+    wakeMinutes ~/ 60,
+    wakeMinutes % 60,
+  );
+
+  final first = occurrence(daysAhead);
+  await _plugin.zonedSchedule(
+    id: id,
+    scheduledDate: first.isAfter(now) ? first : occurrence(daysAhead + 7),
+    matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+    androidScheduleMode: await _scheduleMode(),
+    notificationDetails: const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'morning_routine_reminders',
+        'Morning routine reminders',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentBanner: true,
+        presentList: true,
+        presentSound: true,
+      ),
+    ),
+    title: title,
+    body: body,
+    payload: '$_morningPrefix$weekday',
+  );
+}
 
   Future<void>? _ready;
 
@@ -200,6 +283,12 @@ class LocalReminderScheduler implements ReminderScheduler {
       ),
       onDidReceiveNotificationResponse: (response) {
         final payload = response.payload;
+         // New: handle a morning notification tap.
+        if (payload != null && payload.startsWith(_morningPrefix)) {
+          final weekday = _morningWeekday(payload);
+          if (weekday != null) _morningTaps.add(weekday);
+            return;
+          }
 
         if (payload != null && payload.startsWith(EveningReminderTap.prefix)) {
           final tap = EveningReminderTap.parse(payload);
@@ -392,13 +481,14 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   bool _isNonDailyNotification(int id, String? payload) {
-    return id == _sessionEndNotificationId ||
-        id == _dailyTimerNotificationId ||
-        (id >= _eveningIdBase && id < _eveningIdLimit) ||
-        (payload?.startsWith(_sessionPayloadPrefix) ?? false) ||
-        (payload?.startsWith(_dailyTimerPayloadPrefix) ?? false) ||
-        (payload?.startsWith(EveningReminderTap.prefix) ?? false);
-  }
+  return id == _sessionEndNotificationId ||
+      id == _dailyTimerNotificationId ||
+      (id >= _eveningIdBase && id < _eveningIdLimit) ||
+      (id > _morningIdBase && id <= _morningIdBase + 7) ||
+      (payload?.startsWith(_sessionPayloadPrefix) ?? false) ||
+      (payload?.startsWith(_dailyTimerPayloadPrefix) ?? false) ||
+      (payload?.startsWith(EveningReminderTap.prefix) ?? false);
+}
 
   @override
   Future<void> cancelDailyReminders() async {
