@@ -22,12 +22,21 @@ class MomentBlocking {
   final bool _isAndroid;
 
   /// [kind] is null voor het oude prototype zonder moment: dan geldt de
-  /// gedeelde keuze van de oude kiezer.
-  Future<void> setBlocking(MomentKind? kind, bool blocking) async {
+  /// gedeelde keuze van de oude kiezer. Een eigen moment
+  /// ([MomentKind.custom]) geeft zijn eigen [profileId] mee; zonder id
+  /// blokkeert het niets.
+  Future<void> setBlocking(
+    MomentKind? kind,
+    bool blocking, {
+    String? profileId,
+  }) async {
     final args = <String, Object?>{'isBlocking': blocking};
     if (blocking && kind != null) {
+      final custom = kind == MomentKind.custom;
       if (_isAndroid) {
-        final profile = await _service.ensure(kind);
+        final profile = custom
+            ? (profileId == null ? null : await _service.findById(profileId))
+            : await _service.ensure(kind);
         await _channel.invokeMethod<void>('setBlockedPackages', {
           'blockedPackages':
               MomentProfileService.androidPackages(profile).toList(),
@@ -36,7 +45,11 @@ class MomentBlocking {
         // Zonder bewaarde keuze blokkeert dit niets, en valt het niet terug
         // op de gedeelde keuze van een ander moment.
         args['momentSelection'] = true;
-        args['selection'] = await _service.iosSelection(kind);
+        args['selection'] = custom
+            ? (profileId == null
+                ? null
+                : await _service.iosSelectionById(profileId))
+            : await _service.iosSelection(kind);
       }
     }
     await _channel.invokeMethod<void>('setBlocking', args);

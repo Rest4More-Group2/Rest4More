@@ -293,6 +293,10 @@ class RestPalette {
 
   /// Het merkgeel (#FFB60A), voor de hoofdactie van het tijdelijk vrijgeven.
   static const gold = Color(0xFFFFB60A);
+
+  /// Voor iets dat niet terug te draaien is, zoals een moment verwijderen,
+  /// en voor een veld met een fout.
+  static const danger = Color(0xFFB04A3A);
 }
 
 // -----------------------------------------------------------------------------

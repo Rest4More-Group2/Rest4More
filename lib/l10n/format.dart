@@ -37,4 +37,5 @@ String momentKindName(AppLocalizations l10n, MomentKind kind) => switch (kind) {
       MomentKind.morning => l10n.momentMorningTitle,
       MomentKind.tag => l10n.momentTagTitle,
       MomentKind.window => l10n.momentWindowTitle,
+      MomentKind.custom => l10n.customMomentFallbackName,
     };

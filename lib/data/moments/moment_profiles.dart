@@ -12,7 +12,11 @@ enum MomentKind {
   evening('Evening', BlockContext.evening),
   morning('Morning', null),
   tag('Tag', null),
-  window('Fixed window', BlockContext.work);
+  window('Fixed window', BlockContext.work),
+
+  /// Een eigen moment. Elk eigen moment heeft een eigen profiel, dat op id
+  /// wordt gevonden en niet op deze naam.
+  custom('Custom', null);
 
   const MomentKind(this.profileName, this.context);
 
@@ -32,8 +36,17 @@ class MomentProfileService {
   Stream<BlockProfile?> watch(MomentKind kind) =>
       _profiles.watchByName(kind.profileName);
 
+  /// Het profiel met dit id, voor een eigen moment.
+  Stream<BlockProfile?> watchById(String id) => _profiles.watchById(id);
+
+  Future<BlockProfile?> findById(String id) => _profiles.findById(id);
+
+  /// De iOS-selectie van het profiel met dit id.
+  Future<Uint8List?> iosSelectionById(String id) => _ios.get(id);
+
   /// Geeft het profiel van dit moment, en maakt het aan als het nog niet er is.
   Future<BlockProfile> ensure(MomentKind kind) async {
+    assert(kind != MomentKind.custom, 'Een eigen moment gaat via zijn id.');
     final existing = await _profiles.findByName(kind.profileName);
     if (existing != null) return existing;
     return _profiles.create(name: kind.profileName, context: kind.context);

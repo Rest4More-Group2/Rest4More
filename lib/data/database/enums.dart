@@ -443,3 +443,18 @@ enum EndReason implements DbEnum {
     other,
   ];
 }
+
+/// Het icoon van een eigen moment. De id wordt lokaal bewaard.
+enum CustomMomentIcon implements DbEnum {
+  sprout('sprout'),
+  book('book'),
+  moon('moon'),
+  sun('sun'),
+  headphones('headphones'),
+  wind('wind');
+
+  const CustomMomentIcon(this.id);
+
+  @override
+  final String id;
+}

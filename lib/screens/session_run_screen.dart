@@ -13,6 +13,9 @@ import 'package:rest4more/providers/notification_providers.dart';
 import 'package:rest4more/providers/progress_providers.dart';
 import 'package:rest4more/providers/repository_providers.dart';
 
+import 'package:rest4more/data/database/app_database.dart' show CustomMoment;
+
+import 'custom_moment_widgets.dart';
 import 'moment_timer_display.dart';
 
 import 'end_early_screen.dart';
@@ -48,7 +51,13 @@ class SessionRunScreen extends ConsumerStatefulWidget {
     this.resume,
     this.manualKind,
     this.manualMinutes,
-  }) : assert(setup != null || resume != null || manualKind != null);
+    this.custom,
+  }) : assert(
+          setup != null ||
+              resume != null ||
+              manualKind != null ||
+              custom != null,
+        );
 
   /// Een nieuwe sessie starten.
   final FocusSetup? setup;
@@ -59,6 +68,9 @@ class SessionRunScreen extends ConsumerStatefulWidget {
   /// A manually started Morning or Evening uses its saved steps duration.
   final MomentKind? manualKind;
   final int? manualMinutes;
+
+  /// Een eigen moment starten, met zijn eigen duur en apps.
+  final CustomMoment? custom;
 
   @override
   ConsumerState<SessionRunScreen> createState() => _SessionRunScreenState();
@@ -116,7 +128,17 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
       return;
     }
     final setup = widget.setup;
+    final custom = widget.custom;
     try {
+      if (custom != null) {
+        final session = await _runner.start(
+          kind: MomentKind.custom,
+          minutes: custom.minutes,
+          blockProfileId: custom.blockProfileId,
+        );
+        if (mounted) _run(session);
+        return;
+      }
       final kind = widget.manualKind ?? setup!.kind.moment;
       final profile = widget.manualKind == null
           ? null
@@ -177,7 +199,8 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
           .scheduleSessionEnd(
             sessionId: session.id,
             title: l10n.sessionEndNotifTitle(
-              momentKindName(l10n, session.kind),
+              widget.custom?.name ??
+                  sessionMomentName(ref, l10n, session, listen: false),
             ),
             body: l10n.sessionEndNotifBody,
             endsAt: session.endsAt(DateTime.now()),
@@ -364,8 +387,14 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
   Widget build(BuildContext context) {
     final session = _session;
     final l10n = AppLocalizations.of(context);
-    final title =
-        session?.kind.profileName ??
+    final custom = widget.custom ??
+        (session?.kind == MomentKind.custom
+            ? customMomentForProfile(ref, session?.blockProfileId)
+            : null);
+    final title = custom?.name ??
+        (session?.kind == MomentKind.custom
+            ? l10n.customMomentFallbackName
+            : session?.kind.profileName) ??
         widget.setup?.kind.title(l10n) ??
         widget.manualKind?.profileName ??
         l10n.sessionTitle;
@@ -408,11 +437,17 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
-                        child: RestMomentIcon(
-                          index: iconIndex,
-                          color: RestPalette.primary,
-                          size: 30,
-                        ),
+                        child: custom != null
+                            ? Icon(
+                                customMomentIconData(custom.icon),
+                                color: RestPalette.primary,
+                                size: 30,
+                              )
+                            : RestMomentIcon(
+                                index: iconIndex,
+                                color: RestPalette.primary,
+                                size: 30,
+                              ),
                       ),
                     ),
                     const SizedBox(height: 16),

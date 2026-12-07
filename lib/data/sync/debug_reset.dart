@@ -9,6 +9,7 @@ const _tablesChildrenFirst = [
   'local_notifications',
   'session_end_reasons',
   'moment_plans',
+  'custom_moments',
   'ios_selections',
   'programme_days',
   'programme_enrollments',

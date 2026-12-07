@@ -11,6 +11,7 @@ import 'package:rest4more/l10n/format.dart';
 import 'package:rest4more/providers/repository_providers.dart';
 
 import 'moments_form_widgets.dart';
+import 'custom_moment_widgets.dart' show sessionMomentName;
 import 'today_screen.dart' show RestPalette, RestType;
 
 /// In de laatste minuut gaat het scherm over op "Almost time".
@@ -311,17 +312,17 @@ class StatusChip extends StatelessWidget {
 
 /// De stilstaande timer van de sessie. Verandert alleen als die timer dat
 /// doet, en dat doet hij tijdens de pauze niet.
-class _PausedCard extends StatelessWidget {
+class _PausedCard extends ConsumerWidget {
   const _PausedCard({required this.session, required this.now});
 
   final RunningSession session;
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final left = session.remaining(now);
     final l10n = AppLocalizations.of(context);
-    final name = momentKindName(l10n, session.kind);
+    final name = sessionMomentName(ref, l10n, session);
     return Semantics(
       container: true,
       label: l10n.unblockedPausedSemantics(

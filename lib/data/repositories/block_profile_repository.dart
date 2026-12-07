@@ -30,6 +30,14 @@ class BlockProfileRepository {
         ..limit(1))
       .getSingleOrNull();
 
+  Future<BlockProfile?> findById(String id) => (_db.select(_db.blockProfiles)
+        ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+      .getSingleOrNull();
+
+  Stream<BlockProfile?> watchById(String id) => (_db.select(_db.blockProfiles)
+        ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+      .watchSingleOrNull();
+
   Future<BlockProfile> create({
     required String name,
     BlockContext? context,

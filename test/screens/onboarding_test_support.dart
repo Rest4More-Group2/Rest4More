@@ -79,6 +79,19 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<String?> launchedFromSessionEnd() async => null;
+    @override
+  Stream<int> get morningReminderTaps => const Stream<int>.empty();
+
+  @override
+  Future<int?> launchedFromMorningReminder() async => null;
+
+  @override
+  Future<void> setMorningReminder({
+    required int weekday,
+    required int? wakeMinutes,
+    required String title,
+    required String body,
+  }) async {}
 
   List<WindowStartReminder> windowStarts = const [];
 

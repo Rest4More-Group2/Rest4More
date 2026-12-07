@@ -1575,5 +1575,89 @@
   "windowStartBreak": "Start break",
   "windowStartingBreak": "Starting…",
   "windowBreakScanTag": "Scan tag to start",
-  "windowBreakWithoutTag": "Without tag"
+  "windowBreakWithoutTag": "Without tag",
+  "customMomentFallbackName": "My moment",
+  "customMomentPill": "My moment",
+  "yourMoments": "Your moments",
+  "createMomentTitle": "Create your own moment",
+  "createMomentHint": "Pick a name, an icon and how long it lasts.",
+  "newMomentTitle": "New moment",
+  "editMomentTitle": "Edit moment",
+  "newMomentSubtitle": "Shape a moment around what helps you unwind.",
+  "momentNameLabel": "Name",
+  "momentNameHint": "e.g. Study wind-down",
+  "momentNameRequired": "Give your moment a name to save it.",
+  "momentDescriptionLabel": "Description · optional",
+  "momentDescriptionHint": "What is this moment for?",
+  "momentIconLabel": "Icon",
+  "momentIconSprout": "Sprout",
+  "momentIconBook": "Book",
+  "momentIconMoon": "Moon",
+  "momentIconSun": "Sun",
+  "momentIconHeadphones": "Headphones",
+  "momentIconWind": "Wind",
+  "customDurationNote": "Any length from 1 minute to 2 hours. Tap to fine-tune.",
+  "customMomentAppsNote": "Only used for this moment.",
+  "saveMoment": "Save moment",
+  "durationLabel": "Duration",
+  "durationSheetTitle": "How long?",
+  "durationSheetSubtitle": "Scroll the hours and minutes.",
+  "durationSheetNote": "Moments run from {min} to {max}. At {max}, minutes lock to 00, so nothing past the limit can be picked.",
+  "@durationSheetNote": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSet": "Set {duration}",
+  "@durationSet": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationWheelHours": "Hours",
+  "durationWheelMinutes": "Minutes",
+  "endsAfterDuration": "Ends after {duration}. Stopping early asks you to confirm first and is logged as stopped early.",
+  "@endsAfterDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "yourSetup": "Your setup",
+  "appsBlockedLabel": "Apps blocked",
+  "appsBlockedNone": "None",
+  "editAction": "Edit",
+  "deleteAction": "Delete",
+  "startMoment": "Start moment",
+  "deleteMomentTitle": "Delete “{name}”?",
+  "@deleteMomentTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMomentBody": "This removes the moment and its settings. Sessions you already did stay in Progress.",
+  "deleteMomentConfirm": "Delete moment",
+  "keepIt": "Keep it",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "Your changes to this moment won't be saved.",
+  "discardAction": "Discard",
+  "appsCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@appsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsBlockedChosen": "Chosen"
 }
