@@ -6,6 +6,7 @@ import 'package:rest4more/data/database/enums.dart';
 import 'package:rest4more/data/moments/moment_blocking.dart';
 import 'package:rest4more/data/moments/moment_profiles.dart';
 import 'package:rest4more/data/moments/session_runner.dart';
+import 'package:rest4more/data/repositories/custom_moment_repository.dart';
 import 'package:rest4more/data/repositories/focus_session_repository.dart';
 import 'package:rest4more/providers/database_providers.dart';
 import 'package:rest4more/providers/repository_providers.dart';
@@ -142,6 +143,53 @@ void main() {
         await tester.runAsync(() => db.select(db.sessionEndReasons).get());
     expect(reasons!.single.sessionId, rows.single.id);
     expect(reasons.single.reason, EndReason.notification);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  screenTest('een eigen moment loopt met zijn eigen naam en apps',
+      (tester) async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)]);
+    addTearDown(container.dispose);
+    final runner = SessionRunner(
+      FocusSessionRepository(db),
+      MomentBlocking(container.read(momentProfileServiceProvider),
+          channel: channel, isAndroid: true, isIos: false),
+      platform: SessionPlatform.android,
+    );
+    final moment = (await tester.runAsync(
+      () => CustomMomentRepository(db).create(
+        const CustomMomentDraft(
+          name: 'Study wind-down',
+          minutes: 75,
+          androidPackages: {'own.app'},
+        ),
+      ),
+    ))!;
+
+    await pumpScreen(
+      tester,
+      UncontrolledProviderScope(
+        container: ProviderContainer(overrides: [
+          databaseProvider.overrideWithValue(db),
+          sessionRunnerProvider.overrideWithValue(runner),
+        ]),
+        child: SessionRunScreen(custom: moment),
+      ),
+      db: db,
+    );
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Study wind-down'), findsOneWidget);
+    expect(find.text('End early'), findsOneWidget);
+    final rows = await tester.runAsync(() => db.select(db.focusSessions).get());
+    expect(rows!.single.mode, 'custom');
+    expect(rows.single.blockProfileId, moment.blockProfileId);
+    expect(rows.single.plannedSeconds, 75 * 60);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -12,6 +12,7 @@ import '../data/progress/progress_summary.dart';
 import '../data/moments/moment_profiles.dart';
 import '../data/repositories/accessory_repository.dart';
 import '../data/repositories/block_profile_repository.dart';
+import '../data/repositories/custom_moment_repository.dart';
 import '../data/repositories/entitlement_repository.dart';
 import '../data/repositories/focus_session_repository.dart';
 import '../data/repositories/local_notification_store.dart';
@@ -38,6 +39,14 @@ final momentProfileServiceProvider = Provider(
     ref.watch(blockProfileRepositoryProvider),
     ref.watch(iosSelectionStoreProvider),
   ),
+);
+
+final customMomentRepositoryProvider =
+    Provider((ref) => CustomMomentRepository(ref.watch(databaseProvider)));
+
+/// De eigen momenten, oudste eerst.
+final customMomentsProvider = StreamProvider<List<CustomMoment>>(
+  (ref) => ref.watch(customMomentRepositoryProvider).watchAll(),
 );
 
 final momentPlanRepositoryProvider =

@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rest4more/data/moments/moment_profiles.dart';
 import 'package:rest4more/providers/repository_providers.dart';
 
+import 'package:rest4more/l10n/format.dart';
+
+import 'duration_sheet.dart';
 import 'moment_apps_section.dart';
 import 'moments_form_widgets.dart';
 import 'today_screen.dart' show RestPalette, RestType;
@@ -156,77 +159,22 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
               ),
               if (_preset.minutes == null) ...[
                 const SizedBox(height: 16),
-                _DurationPicker(
+                DurationField(
                   minutes: _customMinutes,
+                  minMinutes: minFocusMinutes,
+                  maxMinutes: maxFocusMinutes,
                   onChanged: (m) => setState(() => _customMinutes = m),
                 ),
               ],
             ],
           ),
-          note: AppLocalizations.of(context).endsAfterMinutes(_minutes),
+          note: AppLocalizations.of(
+            context,
+          ).endsAfterDuration(
+            localizedDuration(AppLocalizations.of(context), _minutes),
+          ),
         ),
         MomentAppsSection(kind: kind.moment),
-      ],
-    );
-  }
-}
-
-/// Eigen duur kiezen met dezelfde tijdkiezer als de herinnering in het
-/// profiel. De gekozen tijd wordt gelezen als uren en minuten (01:30 = 90
-/// minuten), per minuut instelbaar.
-class _DurationPicker extends StatelessWidget {
-  const _DurationPicker({required this.minutes, required this.onChanged});
-
-  final int minutes;
-  final ValueChanged<int> onChanged;
-
-  Future<void> _pick(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
-    if (picked == null) return;
-    onChanged(
-      (picked.hour * 60 + picked.minute).clamp(
-        minFocusMinutes,
-        maxFocusMinutes,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final h = (minutes ~/ 60).toString().padLeft(2, '0');
-    final m = (minutes % 60).toString().padLeft(2, '0');
-    return Row(
-      children: [
-        OutlinedButton(
-          onPressed: () => _pick(context),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: RestPalette.primary,
-            side: const BorderSide(color: RestPalette.border),
-            backgroundColor: RestPalette.background,
-            shape: const StadiumBorder(),
-            minimumSize: const Size(84, 44),
-          ),
-          child: Text(
-            '$h:$m',
-            style: RestType.sans(
-              16,
-              color: RestPalette.primary,
-              weight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Text(
-          AppLocalizations.of(context).minutesShort(minutes),
-          style: RestType.serif(30),
-        ),
       ],
     );
   }

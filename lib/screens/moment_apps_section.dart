@@ -90,42 +90,104 @@ Future<AppsChoice> _chooseAndroid(BuildContext context, MomentKind kind) async {
   return AppsChoice.unchanged;
 }
 
-/// De iOS-kiezer is van het systeem en werkt pas na toestemming voor Screen
-/// Time. De selectie komt als opake bytes terug en wordt bij het profiel van
-/// dit moment bewaard.
-Future<AppsChoice> _chooseIos(
-  MomentProfileService service,
-  MomentKind kind,
-  void Function(String) onMessage,
-  String staleMessage,
-) async {
+/// Opent de iOS-kiezer van het systeem, met [current] als beginkeuze. Werkt
+/// pas na toestemming voor Screen Time. Geeft de nieuwe opake selectie
+/// (null als er niets gekozen is), of null als een oude build niets teruggeeft.
+Future<({Uint8List? selection})?> pickIosApps(Uint8List? current) async {
   final status = await _blockingChannel.invokeMethod<String>(
     'checkAuthorizationStatus',
   );
   if (status != 'approved') {
     await _blockingChannel.invokeMethod<bool>('requestAuthorization');
   }
-  final current = await service.iosSelection(kind);
   final result = await _blockingChannel.invokeMethod<Object>('showAppPicker', {
     'returnSelection': true,
     'selection': current,
   });
-  if (result is! Map) {
-    // Een oude build geeft niets terug en bewaart niets per moment.
-    onMessage(staleMessage);
-    return AppsChoice.unchanged;
-  }
+  if (result is! Map) return null;
   final blob = result['selection'];
   final total =
       ((result['apps'] as int?) ?? 0) +
       ((result['categories'] as int?) ?? 0) +
       ((result['websites'] as int?) ?? 0);
-  if (blob is! Uint8List || total == 0) {
+  if (blob is! Uint8List || total == 0) return (selection: null);
+  return (selection: blob);
+}
+
+/// De iOS-kiezer voor een vast moment: de selectie wordt meteen bij het
+/// profiel van dit moment bewaard.
+Future<AppsChoice> _chooseIos(
+  MomentProfileService service,
+  MomentKind kind,
+  void Function(String) onMessage,
+  String staleMessage,
+) async {
+  final picked = await pickIosApps(await service.iosSelection(kind));
+  if (picked == null) {
+    // Een oude build geeft niets terug en bewaart niets per moment.
+    onMessage(staleMessage);
+    return AppsChoice.unchanged;
+  }
+  final blob = picked.selection;
+  if (blob == null) {
     await service.clearIosSelection(kind);
     return AppsChoice.cleared;
   }
   await service.saveIosSelection(kind, blob);
   return AppsChoice.chosen;
+}
+
+/// De apps van een eigen moment, zolang ze nog niet bewaard zijn.
+typedef CustomApps = ({Set<String> android, Uint8List? ios});
+
+/// Laat de gebruiker de apps van een eigen moment kiezen, zonder iets te
+/// bewaren: het formulier bewaart pas bij "Save moment". [onChanged] krijgt
+/// de nieuwe keuze; zonder keuze wordt hij niet aangeroepen.
+Future<void> chooseCustomMomentApps(
+  BuildContext context, {
+  required CustomApps current,
+  required String momentName,
+  required ValueChanged<CustomApps> onChanged,
+  required void Function(String) onMessage,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    if (io.Platform.isIOS) {
+      final picked = await pickIosApps(current.ios);
+      if (picked == null) {
+        onMessage(l10n.pickerNotSavedStale);
+        return;
+      }
+      onChanged((android: current.android, ios: picked.selection));
+      return;
+    }
+    var enabled = true;
+    try {
+      enabled = await _blockingChannel.invokeMethod<bool>(
+            'isAccessibilityEnabled',
+          ) ??
+          true;
+    } on Object {
+      // Niet te controleren: ga door naar de kiezer.
+    }
+    if (!context.mounted) return;
+    // Via een callback en niet via de uitkomst van de route: het
+    // toegankelijkheidsscherm vervangt zichzelf door de kiezer.
+    final picker = MomentAppPickerScreen(
+      kind: MomentKind.custom,
+      selection: current.android,
+      onChosen: (apps) => onChanged((android: apps, ios: current.ios)),
+      momentName: momentName,
+    );
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            enabled ? picker : AccessibilityAccessScreen(next: (_) => picker),
+      ),
+    );
+  } on Object {
+    onMessage(l10n.couldNotSaveApps);
+  }
 }
 
 /// Sectie AppLocalizations.of(context).appsToBlock voor een moment: toont wat gekozen is en opent de
