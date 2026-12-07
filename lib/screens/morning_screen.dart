@@ -1,3 +1,4 @@
+
 import 'package:rest4more/l10n/format.dart';
 import 'package:rest4more/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:rest4more/data/moments/moment_schedule.dart';
 import 'moment_apps_section.dart';
 import 'moments_form_widgets.dart';
 import 'routine_steps_editor.dart';
+import 'scheduled_routine_slots.dart';
 import 'today_screen.dart' show RestType;
 
 /// Ochtendpagina: je geeft je opstaantijd in en wat je ochtend bevat. De
@@ -79,16 +81,18 @@ class _MorningScreenState extends State<MorningScreen> {
   Widget build(BuildContext context) {
     final preview = _preview();
     final steps = _plan.steps;
+    final l10n = AppLocalizations.of(context);
+
     return MomentPage(
-      title: AppLocalizations.of(context).momentMorningTitle,
-      subtitle: AppLocalizations.of(context).momentMorningDescription,
+      title: l10n.momentMorningTitle,
+      subtitle: l10n.momentMorningDescription,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           MomentPrimaryButton(
             label: _starting
-                ? AppLocalizations.of(context).startingRoutine
-                : AppLocalizations.of(context).startMorningNow,
+                ? l10n.startingRoutine
+                : l10n.startMorningNow,
             onPressed: _starting || widget.onStartNow == null || steps.isEmpty
                 ? null
                 : _startNow,
@@ -98,21 +102,21 @@ class _MorningScreenState extends State<MorningScreen> {
             onPressed: _starting || widget.onSave == null || steps.isEmpty
                 ? null
                 : () => widget.onSave!(_plan),
-            child: Text(AppLocalizations.of(context).saveMorning),
+            child: Text(l10n.saveMorning),
           ),
         ],
       ),
       children: [
         const MomentAppsSection(kind: MomentKind.morning),
         MomentSection(
-          title: AppLocalizations.of(context).wakeUpTimePerDay,
-          note: AppLocalizations.of(context).wakeUpNote,
+          title: l10n.wakeUpTimePerDay,
+          note: l10n.wakeUpNote,
           child: Column(
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text(AppLocalizations.of(context).setTimeForAllDays),
+                    child: Text(l10n.setTimeForAllDays),
                   ),
                   TimeButton(
                     minutes: _plan.days.first.wakeMinutes,
@@ -133,50 +137,45 @@ class _MorningScreenState extends State<MorningScreen> {
           ),
         ),
         MomentSection(
-          title: AppLocalizations.of(context).yourMorning,
-          note: AppLocalizations.of(context).yourMorningNote,
+          title: l10n.yourMorning,
+          note: l10n.yourMorningNote,
           child: RoutineStepsEditor(
             steps: steps,
             library: morningStepLibrary,
-            onChanged: (s) => setState(() => _plan = _plan.copyWith(steps: s)),
+            onChanged: (s) => setState(
+              () => _plan = _plan.copyWith(steps: s),
+            ),
           ),
         ),
+
+        // Sprint 6: Display activities in scheduled time slots.
         if (preview != null && steps.isNotEmpty)
           MomentSection(
-            title: AppLocalizations.of(context).yourWeekdayMorning(
+            title: l10n.yourWeekdayMorning(
               localizedWeekday(context, preview.day.weekday),
             ),
-            note: AppLocalizations.of(context).timerOnlyNote,
-            child: _timeline(preview.start, preview.end),
+            note: l10n.timerOnlyNote,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScheduledRoutineSlots(
+                  start: preview.start,
+                  steps: steps,
+                ),
+                const SizedBox(height: 12),
+                TimelineRow(
+                  time: formatTime(preview.end),
+                  title: l10n.phoneIsBack,
+                  detail: l10n.appsUnlock,
+                  last: true,
+                ),
+              ],
+            ),
           ),
-        Text(
-          AppLocalizations.of(context).timesFollowClock,
-          style: RestType.sans(12),
-        ),
-      ],
-    );
-  }
 
-  Widget _timeline(DateTime start, DateTime end) {
-    final clock = stepClock(start, _plan.steps);
-    return Column(
-      children: [
-        for (var i = 0; i < _plan.steps.length; i++)
-          TimelineRow(
-            time: formatTime(clock[i]),
-            title: _plan.steps[i].title,
-            detail: i == 0
-                ? AppLocalizations.of(context).blockingStartsHere
-                : localizedDuration(
-                    AppLocalizations.of(context),
-                    stepMinutes(_plan.steps[i]),
-                  ),
-          ),
-        TimelineRow(
-          time: formatTime(end),
-          title: AppLocalizations.of(context).phoneIsBack,
-          detail: AppLocalizations.of(context).appsUnlock,
-          last: true,
+        Text(
+          l10n.timesFollowClock,
+          style: RestType.sans(12),
         ),
       ],
     );
