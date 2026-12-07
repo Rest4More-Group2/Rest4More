@@ -3943,6 +3943,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One gentle tap'**
   String get nfcGuideOneGentleTap;
+
+  /// No description provided for @momentWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed time window'**
+  String get momentWindowTitle;
+
+  /// No description provided for @momentWindowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your apps aside for the hours you choose, like work or study.'**
+  String get momentWindowDescription;
+
+  /// No description provided for @momentWindowPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hours, protected'**
+  String get momentWindowPill;
+
+  /// No description provided for @momentWindowHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Make room for your hours'**
+  String get momentWindowHeading;
+
+  /// No description provided for @momentWindowStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when your window starts and ends.'**
+  String get momentWindowStep1;
+
+  /// No description provided for @momentWindowStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the apps to set aside in between.'**
+  String get momentWindowStep2;
+
+  /// No description provided for @momentWindowStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break with your tag when you need one.'**
+  String get momentWindowStep3;
+
+  /// No description provided for @momentWindowQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus is a place you can return to.'**
+  String get momentWindowQuote;
+
+  /// No description provided for @momentWindowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your window'**
+  String get momentWindowButton;
+
+  /// No description provided for @windowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a start and an end. We set your apps aside in between.'**
+  String get windowSubtitle;
+
+  /// No description provided for @saveWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Save window'**
+  String get saveWindow;
+
+  /// No description provided for @windowOpenRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Open running window'**
+  String get windowOpenRunning;
+
+  /// No description provided for @windowNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fixed time window'**
+  String get windowNotifyTitle;
+
+  /// No description provided for @windowNotifyBodyBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}. Your apps are set aside; tap your tag for a break.'**
+  String windowNotifyBodyBlocking(String start, String end);
+
+  /// No description provided for @windowNotifyBodyBlockingNoTag.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}. Your apps are set aside.'**
+  String windowNotifyBodyBlockingNoTag(String start, String end);
+
+  /// No description provided for @windowNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}.'**
+  String windowNotifyBody(String start, String end);
+
+  /// No description provided for @windowTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {minutes} minutes'**
+  String windowTooShort(int minutes);
+
+  /// No description provided for @windowActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not change your window right now. Please try again.'**
+  String get windowActionFailed;
+
+  /// No description provided for @windowBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking'**
+  String get windowBlockTitle;
+
+  /// No description provided for @windowBlockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set apps aside during the window'**
+  String get windowBlockLabel;
+
+  /// No description provided for @windowBlockOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without blocking, the window only reminds you when it starts.'**
+  String get windowBlockOffNote;
+
+  /// No description provided for @windowDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Times per day'**
+  String get windowDaysTitle;
+
+  /// No description provided for @windowDaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An end before the start belongs to the next day, so a Friday night shift can end on Saturday at 06:00.'**
+  String get windowDaysNote;
+
+  /// No description provided for @windowEndsNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends the next day'**
+  String get windowEndsNextDay;
+
+  /// No description provided for @windowStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get windowStartLabel;
+
+  /// No description provided for @windowEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get windowEndLabel;
+
+  /// No description provided for @windowNotifyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads-up before your window starts'**
+  String get windowNotifyLabel;
+
+  /// No description provided for @windowNotifyAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'At the start'**
+  String get windowNotifyAtStart;
+
+  /// No description provided for @windowUseTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tag'**
+  String get windowUseTagTitle;
+
+  /// No description provided for @windowUseTagLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause with my tag'**
+  String get windowUseTagLabel;
+
+  /// No description provided for @windowUseTagNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your tag during the window to take a break. Tap it again to end the break early. Take a break also works without your tag.'**
+  String get windowUseTagNote;
+
+  /// No description provided for @windowUseTagOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tag does nothing with this window. Use Take a break in the app.'**
+  String get windowUseTagOffNote;
+
+  /// No description provided for @windowUseTagNoTags.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no paired tag yet. Pair one in the Tag moment to pause with it.'**
+  String get windowUseTagNoTags;
+
+  /// No description provided for @windowTagTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does your tag live?'**
+  String get windowTagTipTitle;
+
+  /// No description provided for @windowTagTipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A tag at your desk makes a break a short walk away. One in the kitchen turns every break into a real one.'**
+  String get windowTagTipBody;
+
+  /// No description provided for @yourWeekdayWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {day} window'**
+  String yourWeekdayWindow(String day);
+
+  /// No description provided for @windowHeadsUpDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder that your window is about to start.'**
+  String get windowHeadsUpDetail;
+
+  /// No description provided for @windowStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Window starts'**
+  String get windowStarts;
+
+  /// No description provided for @windowEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Window ends'**
+  String get windowEnds;
+
+  /// No description provided for @windowEndsBlockingEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Window ends · blocking ends'**
+  String get windowEndsBlockingEnds;
+
+  /// No description provided for @windowNoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'No window planned this week.'**
+  String get windowNoNext;
+
+  /// No description provided for @windowNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {day} {start} – {end}'**
+  String windowNext(String day, String start, String end);
+
+  /// No description provided for @windowRangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Window {range}'**
+  String windowRangeLine(String range);
+
+  /// No description provided for @windowStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your window runs until {end}.'**
+  String windowStatusRunning(String end);
+
+  /// No description provided for @windowStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your break lasts until {time}.'**
+  String windowStatusPaused(String time);
+
+  /// No description provided for @windowStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your apps are available until {end}. The next window starts as planned.'**
+  String windowStoppedBody(String end);
+
+  /// No description provided for @windowStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Set apps aside again'**
+  String get windowStartAgain;
+
+  /// No description provided for @windowOnBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'On a break'**
+  String get windowOnBreak;
+
+  /// No description provided for @windowPausesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 break today} other{{count} breaks today}}'**
+  String windowPausesToday(int count);
+
+  /// No description provided for @windowTakeBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break'**
+  String get windowTakeBreak;
+
+  /// No description provided for @windowOrTapTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Or tap your tag.'**
+  String get windowOrTapTag;
+
+  /// No description provided for @windowScanToResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan tag to end the break'**
+  String get windowScanToResume;
+
+  /// No description provided for @windowStopReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to stop this window early, or keep going?'**
+  String get windowStopReadyBody;
+
+  /// No description provided for @windowStopConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop window'**
+  String get windowStopConfirm;
+
+  /// No description provided for @windowStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your apps are available until the window ends. The next window starts as planned.'**
+  String get windowStopBody;
+
+  /// No description provided for @windowHoldTagToPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your iPhone near your tag to start your break'**
+  String get windowHoldTagToPause;
+
+  /// No description provided for @windowHoldTagToResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your iPhone near your tag to end your break'**
+  String get windowHoldTagToResume;
+
+  /// No description provided for @windowBreakSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long a break do you need?'**
+  String get windowBreakSheetTitle;
+
+  /// No description provided for @windowBreakSheetBodyTag.
+  ///
+  /// In en, this message translates to:
+  /// **'You tapped your tag. Your apps lock again by themselves after the break.'**
+  String get windowBreakSheetBodyTag;
+
+  /// No description provided for @windowBreakLengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes of break'**
+  String get windowBreakLengthLabel;
+
+  /// No description provided for @windowStartBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Start break'**
+  String get windowStartBreak;
+
+  /// No description provided for @windowStartingBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get windowStartingBreak;
+
+  /// No description provided for @windowBreakScanTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan tag to start'**
+  String get windowBreakScanTag;
+
+  /// No description provided for @windowBreakWithoutTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Without tag'**
+  String get windowBreakWithoutTag;
 }
 
 class _AppLocalizationsDelegate

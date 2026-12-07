@@ -103,6 +103,23 @@ abstract class ReminderScheduler {
   });
 
   Future<void> cancelEveningReminders(DateTime eveningDate);
+
+  /// Replaces every start notification of the fixed time window. Times in
+  /// the past are skipped.
+  Future<void> scheduleWindowStarts(List<WindowStartReminder> reminders);
+}
+
+/// One start notification for the fixed time window.
+class WindowStartReminder {
+  const WindowStartReminder({
+    required this.at,
+    required this.title,
+    required this.body,
+  });
+
+  final DateTime at;
+  final String title;
+  final String body;
 }
 
 class LocalReminderScheduler implements ReminderScheduler {
@@ -115,6 +132,11 @@ class LocalReminderScheduler implements ReminderScheduler {
   // Two IDs per evening: one for the heads-up and one for the follow-up.
   static const _eveningIdBase = 1000000000;
   static const _eveningIdLimit = 1100000000;
+
+  // The fixed time window: one ID per upcoming start, a week or so ahead.
+  static const _windowIdBase = 1100000000;
+  static const _windowIdLimit = 1100000100;
+  static const _windowPayload = 'fixed-window';
 
   static const _sessionPayloadPrefix = 'session-end:';
   static const _dailyTimerPayloadPrefix = 'daily-timer:';
@@ -206,6 +228,9 @@ class LocalReminderScheduler implements ReminderScheduler {
           if (tap != null) _eveningReminderTaps.add(tap);
           return;
         }
+
+        // Opening the app is enough: the window itself already runs.
+        if (payload == _windowPayload) return;
 
         if (payload != null && payload.startsWith(_sessionPayloadPrefix)) {
           _sessionEndTaps.add(payload.substring(_sessionPayloadPrefix.length));
@@ -377,6 +402,50 @@ class LocalReminderScheduler implements ReminderScheduler {
     }
   }
 
+  static const _windowDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'fixed_window',
+      'Fixed time window',
+      channelDescription: 'Tells you when your fixed time window begins.',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBanner: true,
+      presentList: true,
+      presentSound: true,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
+
+  @override
+  Future<void> scheduleWindowStarts(List<WindowStartReminder> reminders) async {
+    await _init();
+    await _useDeviceTimeZone();
+
+    for (var id = _windowIdBase; id < _windowIdLimit; id++) {
+      await _plugin.cancel(id: id);
+    }
+
+    final mode = await _scheduleMode();
+    final now = DateTime.now();
+    var id = _windowIdBase;
+    for (final reminder in reminders) {
+      if (id >= _windowIdLimit) break;
+      if (!reminder.at.isAfter(now)) continue;
+      await _plugin.zonedSchedule(
+        id: id++,
+        scheduledDate: tz.TZDateTime.from(reminder.at, tz.local),
+        notificationDetails: _windowDetails,
+        androidScheduleMode: mode,
+        title: reminder.title,
+        body: reminder.body,
+        payload: _windowPayload,
+      );
+    }
+  }
+
   Future<AndroidScheduleMode> _scheduleMode() async {
     final android = _plugin
         .resolvePlatformSpecificImplementation<
@@ -395,6 +464,8 @@ class LocalReminderScheduler implements ReminderScheduler {
     return id == _sessionEndNotificationId ||
         id == _dailyTimerNotificationId ||
         (id >= _eveningIdBase && id < _eveningIdLimit) ||
+        (id >= _windowIdBase && id < _windowIdLimit) ||
+        payload == _windowPayload ||
         (payload?.startsWith(_sessionPayloadPrefix) ?? false) ||
         (payload?.startsWith(_dailyTimerPayloadPrefix) ?? false) ||
         (payload?.startsWith(EveningReminderTap.prefix) ?? false);

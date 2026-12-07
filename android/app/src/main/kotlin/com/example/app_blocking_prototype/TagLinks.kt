@@ -2,6 +2,7 @@ package com.example.app_blocking_prototype
 
 import android.content.Context
 import android.net.Uri
+import android.content.Intent
 import android.widget.Toast
 import java.util.UUID
 
@@ -29,6 +30,29 @@ object TagLinks {
         if (uuid !in known) {
             Toast.makeText(context, context.getString(R.string.tag_unknown), Toast.LENGTH_LONG).show()
             return
+        }
+
+        // Tijdens het vaste tijdvenster is de tag (als de gebruiker dat wil) een
+        // pauzeknop: tikken laat de app vragen hoe lang, nog eens tikken zet de
+        // apps eerder weer dicht.
+        val now = System.currentTimeMillis()
+        when (FixedWindow.toggleFromTag(prefs, now)) {
+            FixedWindow.TagResult.BREAK_REQUESTED -> {
+                // De app vraagt hoe lang de pauze duurt; zie fixed_window_screen.dart.
+                context.startActivity(
+                    Intent(context, MainActivity::class.java).addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    )
+                )
+                return
+            }
+            FixedWindow.TagResult.RESUMED -> {
+                Toast.makeText(context, context.getString(R.string.window_resumed), Toast.LENGTH_SHORT).show()
+                return
+            }
+            FixedWindow.TagResult.NOT_ACTIVE -> {}
         }
 
         val newState = !prefs.getBoolean("isBlocking", false)

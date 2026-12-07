@@ -31,6 +31,7 @@ void main() {
       'Reading': 'Start Reading',
       'Evening': 'Plan your evening',
       'Morning': 'Plan your morning',
+      'Fixed time window': 'Plan your window',
     }.entries) {
       await pumpScreen(tester, const MomentsScreen());
       await tester.ensureVisible(
@@ -43,6 +44,27 @@ void main() {
       expect(find.text('Moments'), findsOneWidget, reason: entry.key);
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  screenTest('het vaste tijdvenster gaat via het openingsscherm naar de '
+      'instellingen', (tester) async {
+    await pumpScreen(tester, const MomentsScreen());
+    final begin = find.widgetWithText(TextButton, 'Begin').at(3);
+    await tester.ensureVisible(begin);
+    await tester.tap(begin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan your window'));
+    await tester.pump();
+    // Het plan komt uit de database; die heeft echte tijd nodig.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Fixed time window'), findsOneWidget);
+    expect(find.text('Times per day'), findsOneWidget);
+    expect(find.text('Pause with my tag'), findsOneWidget);
+    expect(find.text('Save window'), findsOneWidget);
   });
 
   screenTest('Focus en Reading hebben geen NFC meer in de weg', (tester) async {
@@ -146,12 +168,13 @@ void main() {
   });
 }
 
-/// Volgorde van de kaarten op het Moments-scherm: Focus, Reading, Tag, Evening,
-/// Morning.
+/// Volgorde van de kaarten op het Moments-scherm: Focus, Reading, Tag, het
+/// vaste tijdvenster, Evening, Morning.
 int _index(String title) => switch (title) {
       'Focus' => 0,
       'Reading' => 1,
-      'Evening' => 3,
-      'Morning' => 4,
+      'Fixed time window' => 3,
+      'Evening' => 4,
+      'Morning' => 5,
       _ => throw ArgumentError(title),
     };

@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rest4more/data/tags/tag_service.dart';
 import 'package:rest4more/providers/repository_providers.dart';
+
+import 'window_run_screen.dart';
 
 import 'session_run_screen.dart';
 import 'unblock_flow_screen.dart';
@@ -12,6 +17,10 @@ import 'unblock_flow_screen.dart';
 ///
 /// Is de app afgesloten terwijl de apps tijdelijk vrij waren, dan komt bij het
 /// opstarten de sessie terug, met het aftellen van de vrijgave erbovenop.
+///
+/// Loopt er een vast tijdvenster, dan landt de gebruiker op het scherm van dat
+/// venster. Wie het sluit, ziet het dat venster niet meer vanzelf. Tikte de
+/// gebruiker de tag voor een pauze, dan opent het met de vraag hoe lang.
 class UnblockRequestListener extends ConsumerStatefulWidget {
   const UnblockRequestListener({
     super.key,
@@ -31,17 +40,24 @@ class _UnblockRequestListenerState extends ConsumerState<UnblockRequestListener>
     with WidgetsBindingObserver {
   bool _open = false;
   bool _restoreChecked = false;
+  StreamSubscription<void>? _windowChanges;
+
+  /// Vensters (op begintijd) waarvan de gebruiker het scherm zelf sloot.
+  final _closedWindows = <DateTime>{};
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    // iOS: een tag-link terwijl de app al draait.
+    _windowChanges = TagService.windowChanges.listen((_) => _check());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _windowChanges?.cancel();
     super.dispose();
   }
 
@@ -58,7 +74,11 @@ class _UnblockRequestListenerState extends ConsumerState<UnblockRequestListener>
       if (await _restorePausedSession()) return;
       final request = await ref.read(unblockServiceProvider).takePendingRequest();
       final navigator = widget.navigatorKey.currentState;
-      if (request == null || navigator == null || !mounted) return;
+      if (request == null) {
+        await _landOnWindow();
+        return;
+      }
+      if (navigator == null || !mounted) return;
       _open = true;
       await navigator.push<void>(MaterialPageRoute<void>(
         builder: (_) => UnblockFlowScreen(
@@ -70,6 +90,23 @@ class _UnblockRequestListenerState extends ConsumerState<UnblockRequestListener>
     } finally {
       _open = false;
     }
+  }
+
+  /// Opent het scherm van het lopende venster. Staat het al open, dan pakt
+  /// dat scherm zelf een pauzeverzoek van de tag op.
+  Future<void> _landOnWindow() async {
+    if (WindowRunScreen.isOpen) return;
+    final service = ref.read(fixedWindowServiceProvider);
+    final fromTag = await service.takeBreakRequest();
+    final active = (await service.status()).active;
+    final navigator = widget.navigatorKey.currentState;
+    if (active == null || navigator == null || !mounted) return;
+    if (!fromTag && _closedWindows.contains(active.start)) return;
+    _open = true;
+    await navigator.push<void>(MaterialPageRoute<void>(
+      builder: (_) => WindowRunScreen(breakFromTag: fromTag),
+    ));
+    _closedWindows.add(active.start);
   }
 
   /// Alleen bij het opstarten: een sessie die midden in een vrijgave staat.

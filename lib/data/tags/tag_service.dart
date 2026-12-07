@@ -28,20 +28,32 @@ class TagService {
   };
 
   static final _blockingChanges = StreamController<bool>.broadcast();
+  static final _windowChanges = StreamController<void>.broadcast();
   static bool _listening = false;
+
+  static void _listen() {
+    if (_listening) return;
+    _listening = true;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'blockingChanged' && call.arguments is bool) {
+        _blockingChanges.add(call.arguments as bool);
+      } else if (call.method == 'windowChanged') {
+        _windowChanges.add(null);
+      }
+    });
+  }
 
   /// Fires when a tag link toggled blocking natively. The channel only has
   /// one Dart-side handler, so every screen listens through this stream.
   static Stream<bool> get blockingChanges {
-    if (!_listening) {
-      _listening = true;
-      _channel.setMethodCallHandler((call) async {
-        if (call.method == 'blockingChanged' && call.arguments is bool) {
-          _blockingChanges.add(call.arguments as bool);
-        }
-      });
-    }
+    _listen();
     return _blockingChanges.stream;
+  }
+
+  /// Fires when a tag link paused or resumed the fixed time window natively.
+  static Stream<void> get windowChanges {
+    _listen();
+    return _windowChanges.stream;
   }
 
   static Future<bool> getBlocking() async =>

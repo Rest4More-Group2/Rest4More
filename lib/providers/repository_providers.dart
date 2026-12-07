@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database/app_database.dart';
 import '../data/database/enums.dart';
+import '../data/moments/fixed_window_service.dart';
 import '../data/moments/moment_blocking.dart';
 import '../data/moments/moment_plans.dart';
 import '../data/moments/session_runner.dart';
@@ -48,6 +49,13 @@ final momentPlanStoreProvider = Provider<MomentPlanStore>(
     ref.watch(momentPlanRepositoryProvider),
     legacy: PrefsMomentPlanStore(),
   ),
+);
+
+final fixedWindowStoreProvider =
+    Provider((ref) => FixedWindowStore(ref.watch(momentPlanRepositoryProvider)));
+
+final fixedWindowServiceProvider = Provider(
+  (ref) => FixedWindowService(ref.watch(momentProfileServiceProvider)),
 );
 
 final unblockServiceProvider = Provider((ref) => UnblockService());

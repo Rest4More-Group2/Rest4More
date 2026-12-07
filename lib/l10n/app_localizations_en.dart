@@ -2313,4 +2313,240 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nfcGuideOneGentleTap => 'One gentle tap';
+
+  @override
+  String get momentWindowTitle => 'Fixed time window';
+
+  @override
+  String get momentWindowDescription =>
+      'Set your apps aside for the hours you choose, like work or study.';
+
+  @override
+  String get momentWindowPill => 'Your hours, protected';
+
+  @override
+  String get momentWindowHeading => 'Make room for your hours';
+
+  @override
+  String get momentWindowStep1 => 'Choose when your window starts and ends.';
+
+  @override
+  String get momentWindowStep2 => 'Pick the apps to set aside in between.';
+
+  @override
+  String get momentWindowStep3 =>
+      'Take a break with your tag when you need one.';
+
+  @override
+  String get momentWindowQuote => 'Focus is a place you can return to.';
+
+  @override
+  String get momentWindowButton => 'Plan your window';
+
+  @override
+  String get windowSubtitle =>
+      'Pick a start and an end. We set your apps aside in between.';
+
+  @override
+  String get saveWindow => 'Save window';
+
+  @override
+  String get windowOpenRunning => 'Open running window';
+
+  @override
+  String get windowNotifyTitle => 'Your fixed time window';
+
+  @override
+  String windowNotifyBodyBlocking(String start, String end) {
+    return 'From $start to $end. Your apps are set aside; tap your tag for a break.';
+  }
+
+  @override
+  String windowNotifyBodyBlockingNoTag(String start, String end) {
+    return 'From $start to $end. Your apps are set aside.';
+  }
+
+  @override
+  String windowNotifyBody(String start, String end) {
+    return 'From $start to $end.';
+  }
+
+  @override
+  String windowTooShort(int minutes) {
+    return 'At least $minutes minutes';
+  }
+
+  @override
+  String get windowActionFailed =>
+      'We could not change your window right now. Please try again.';
+
+  @override
+  String get windowBlockTitle => 'Blocking';
+
+  @override
+  String get windowBlockLabel => 'Set apps aside during the window';
+
+  @override
+  String get windowBlockOffNote =>
+      'Without blocking, the window only reminds you when it starts.';
+
+  @override
+  String get windowDaysTitle => 'Times per day';
+
+  @override
+  String get windowDaysNote =>
+      'An end before the start belongs to the next day, so a Friday night shift can end on Saturday at 06:00.';
+
+  @override
+  String get windowEndsNextDay => 'Ends the next day';
+
+  @override
+  String get windowStartLabel => 'Start time';
+
+  @override
+  String get windowEndLabel => 'End time';
+
+  @override
+  String get windowNotifyLabel => 'Heads-up before your window starts';
+
+  @override
+  String get windowNotifyAtStart => 'At the start';
+
+  @override
+  String get windowUseTagTitle => 'Your tag';
+
+  @override
+  String get windowUseTagLabel => 'Pause with my tag';
+
+  @override
+  String get windowUseTagNote =>
+      'Tap your tag during the window to take a break. Tap it again to end the break early. Take a break also works without your tag.';
+
+  @override
+  String get windowUseTagOffNote =>
+      'Your tag does nothing with this window. Use Take a break in the app.';
+
+  @override
+  String get windowUseTagNoTags =>
+      'You have no paired tag yet. Pair one in the Tag moment to pause with it.';
+
+  @override
+  String get windowTagTipTitle => 'Where does your tag live?';
+
+  @override
+  String get windowTagTipBody =>
+      'A tag at your desk makes a break a short walk away. One in the kitchen turns every break into a real one.';
+
+  @override
+  String yourWeekdayWindow(String day) {
+    return 'Your $day window';
+  }
+
+  @override
+  String get windowHeadsUpDetail =>
+      'A reminder that your window is about to start.';
+
+  @override
+  String get windowStarts => 'Window starts';
+
+  @override
+  String get windowEnds => 'Window ends';
+
+  @override
+  String get windowEndsBlockingEnds => 'Window ends · blocking ends';
+
+  @override
+  String get windowNoNext => 'No window planned this week.';
+
+  @override
+  String windowNext(String day, String start, String end) {
+    return 'Next: $day $start – $end';
+  }
+
+  @override
+  String windowRangeLine(String range) {
+    return 'Window $range';
+  }
+
+  @override
+  String windowStatusRunning(String end) {
+    return 'Your window runs until $end.';
+  }
+
+  @override
+  String windowStatusPaused(String time) {
+    return 'Your break lasts until $time.';
+  }
+
+  @override
+  String windowStoppedBody(String end) {
+    return 'Your apps are available until $end. The next window starts as planned.';
+  }
+
+  @override
+  String get windowStartAgain => 'Set apps aside again';
+
+  @override
+  String get windowOnBreak => 'On a break';
+
+  @override
+  String windowPausesToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count breaks today',
+      one: '1 break today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get windowTakeBreak => 'Take a break';
+
+  @override
+  String get windowOrTapTag => 'Or tap your tag.';
+
+  @override
+  String get windowScanToResume => 'Scan tag to end the break';
+
+  @override
+  String get windowStopReadyBody =>
+      'Would you like to stop this window early, or keep going?';
+
+  @override
+  String get windowStopConfirm => 'Stop window';
+
+  @override
+  String get windowStopBody =>
+      'Your apps are available until the window ends. The next window starts as planned.';
+
+  @override
+  String get windowHoldTagToPause =>
+      'Hold your iPhone near your tag to start your break';
+
+  @override
+  String get windowHoldTagToResume =>
+      'Hold your iPhone near your tag to end your break';
+
+  @override
+  String get windowBreakSheetTitle => 'How long a break do you need?';
+
+  @override
+  String get windowBreakSheetBodyTag =>
+      'You tapped your tag. Your apps lock again by themselves after the break.';
+
+  @override
+  String get windowBreakLengthLabel => 'Minutes of break';
+
+  @override
+  String get windowStartBreak => 'Start break';
+
+  @override
+  String get windowStartingBreak => 'Starting…';
+
+  @override
+  String get windowBreakScanTag => 'Scan tag to start';
+
+  @override
+  String get windowBreakWithoutTag => 'Without tag';
 }

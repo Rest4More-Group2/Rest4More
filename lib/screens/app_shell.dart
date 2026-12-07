@@ -9,6 +9,7 @@ import 'package:rest4more/providers/repository_providers.dart';
 
 import 'package:rest4more/data/notifications/reminder_scheduler.dart';
 import 'evening_reminder_screen.dart';
+import 'fixed_window_screen.dart' show resyncFixedWindow;
 
 import 'moments_screen.dart';
 import 'moments_widgets.dart';
@@ -49,6 +50,7 @@ class _AppShellState extends ConsumerState<AppShell>
 
     final reminders = ref.read(reminderServiceProvider);
     reminders.sync();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _resyncWindow());
 
     final scheduler = ref.read(reminderSchedulerProvider);
 
@@ -88,6 +90,16 @@ class _AppShellState extends ConsumerState<AppShell>
 
     final reminders = ref.read(reminderServiceProvider);
     reminders.reconcileWithPermission().whenComplete(reminders.sync);
+    _resyncWindow();
+  }
+
+  /// Houdt de startmeldingen van het vaste tijdvenster een week vooruit en
+  /// het schema op het toestel gelijk aan het bewaarde plan.
+  void _resyncWindow() {
+    if (!mounted) return;
+    resyncFixedWindow(ref, AppLocalizations.of(context)).catchError(
+      (Object e) => debugPrint('Could not sync fixed window: $e'),
+    );
   }
 
   /// A daily reminder opens Today, including when another screen is on top.

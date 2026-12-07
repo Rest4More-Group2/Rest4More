@@ -1419,5 +1419,161 @@
   "nfcGuideHoldNearPhone": "Hold near phone",
   "nfcGuideTapToBegin": "Tap to begin",
   "nfcGuideTapToFinish": "Tap to finish",
-  "nfcGuideOneGentleTap": "One gentle tap"
+  "nfcGuideOneGentleTap": "One gentle tap",
+  "momentWindowTitle": "Fixed time window",
+  "momentWindowDescription": "Set your apps aside for the hours you choose, like work or study.",
+  "momentWindowPill": "Your hours, protected",
+  "momentWindowHeading": "Make room for your hours",
+  "momentWindowStep1": "Choose when your window starts and ends.",
+  "momentWindowStep2": "Pick the apps to set aside in between.",
+  "momentWindowStep3": "Take a break with your tag when you need one.",
+  "momentWindowQuote": "Focus is a place you can return to.",
+  "momentWindowButton": "Plan your window",
+  "windowSubtitle": "Pick a start and an end. We set your apps aside in between.",
+  "saveWindow": "Save window",
+  "windowOpenRunning": "Open running window",
+  "windowNotifyTitle": "Your fixed time window",
+  "windowNotifyBodyBlocking": "From {start} to {end}. Your apps are set aside; tap your tag for a break.",
+  "@windowNotifyBodyBlocking": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowNotifyBodyBlockingNoTag": "From {start} to {end}. Your apps are set aside.",
+  "@windowNotifyBodyBlockingNoTag": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowNotifyBody": "From {start} to {end}.",
+  "@windowNotifyBody": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowTooShort": "At least {minutes} minutes",
+  "@windowTooShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "windowActionFailed": "We could not change your window right now. Please try again.",
+  "windowBlockTitle": "Blocking",
+  "windowBlockLabel": "Set apps aside during the window",
+  "windowBlockOffNote": "Without blocking, the window only reminds you when it starts.",
+  "windowDaysTitle": "Times per day",
+  "windowDaysNote": "An end before the start belongs to the next day, so a Friday night shift can end on Saturday at 06:00.",
+  "windowEndsNextDay": "Ends the next day",
+  "windowStartLabel": "Start time",
+  "windowEndLabel": "End time",
+  "windowNotifyLabel": "Heads-up before your window starts",
+  "windowNotifyAtStart": "At the start",
+  "windowUseTagTitle": "Your tag",
+  "windowUseTagLabel": "Pause with my tag",
+  "windowUseTagNote": "Tap your tag during the window to take a break. Tap it again to end the break early. Take a break also works without your tag.",
+  "windowUseTagOffNote": "Your tag does nothing with this window. Use Take a break in the app.",
+  "windowUseTagNoTags": "You have no paired tag yet. Pair one in the Tag moment to pause with it.",
+  "windowTagTipTitle": "Where does your tag live?",
+  "windowTagTipBody": "A tag at your desk makes a break a short walk away. One in the kitchen turns every break into a real one.",
+  "yourWeekdayWindow": "Your {day} window",
+  "@yourWeekdayWindow": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "windowHeadsUpDetail": "A reminder that your window is about to start.",
+  "windowStarts": "Window starts",
+  "windowEnds": "Window ends",
+  "windowEndsBlockingEnds": "Window ends · blocking ends",
+  "windowNoNext": "No window planned this week.",
+  "windowNext": "Next: {day} {start} – {end}",
+  "@windowNext": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowRangeLine": "Window {range}",
+  "@windowRangeLine": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "windowStatusRunning": "Your window runs until {end}.",
+  "@windowStatusRunning": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowStatusPaused": "Your break lasts until {time}.",
+  "@windowStatusPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "windowStoppedBody": "Your apps are available until {end}. The next window starts as planned.",
+  "@windowStoppedBody": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "windowStartAgain": "Set apps aside again",
+  "windowOnBreak": "On a break",
+  "windowPausesToday": "{count, plural, =1{1 break today} other{{count} breaks today}}",
+  "@windowPausesToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "windowTakeBreak": "Take a break",
+  "windowOrTapTag": "Or tap your tag.",
+  "windowScanToResume": "Scan tag to end the break",
+  "windowStopReadyBody": "Would you like to stop this window early, or keep going?",
+  "windowStopConfirm": "Stop window",
+  "windowStopBody": "Your apps are available until the window ends. The next window starts as planned.",
+  "windowHoldTagToPause": "Hold your iPhone near your tag to start your break",
+  "windowHoldTagToResume": "Hold your iPhone near your tag to end your break",
+  "windowBreakSheetTitle": "How long a break do you need?",
+  "windowBreakSheetBodyTag": "You tapped your tag. Your apps lock again by themselves after the break.",
+  "windowBreakLengthLabel": "Minutes of break",
+  "windowStartBreak": "Start break",
+  "windowStartingBreak": "Starting…",
+  "windowBreakScanTag": "Scan tag to start",
+  "windowBreakWithoutTag": "Without tag"
 }

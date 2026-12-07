@@ -85,10 +85,39 @@ class SceneDelegate: FlutterSceneDelegate {
                 result(nil)
             case "reapplyIfExpired":
                 self.reapplyIfExpired()
+                FixedWindowShared.refresh(at: Date())
                 result(nil)
             case "revokeUnblock":
                 // "Block apps again": de pauze meteen beëindigen.
                 self.reapplyUnblocked(force: true)
+                result(nil)
+            // Het vaste tijdvenster; zie FixedWindowShared en de WindowMonitor-extensie.
+            case "setWindowSchedule":
+                let args = call.arguments as? [String: Any]
+                FixedWindowShared.save(
+                    scheduleJSON: args?["schedule"] as? String,
+                    selection: (args?["selection"] as? FlutterStandardTypedData)?.data
+                )
+                result(nil)
+            case "getWindowState":
+                // Een pauze die afliep terwijl de extensie niet gewekt werd, ruimt dit op.
+                FixedWindowShared.refresh(at: Date())
+                result(FixedWindowShared.state())
+            case "pauseWindow":
+                let minutes = (call.arguments as? [String: Any])?["minutes"] as? Int ?? 0
+                guard minutes >= 1, minutes <= 60 else {
+                    result(FlutterError(code: "bad_request", message: "1-60 minutes required", details: nil))
+                    return
+                }
+                FixedWindowShared.pause(minutes: minutes)
+                result(nil)
+            case "takeWindowBreakRequest":
+                result(FixedWindowShared.takeBreakRequest())
+            case "resumeWindow":
+                FixedWindowShared.resume()
+                result(nil)
+            case "stopWindow":
+                FixedWindowShared.stop()
                 result(nil)
             case "getKnownTags":
                 result(UserDefaults.standard.stringArray(forKey: "knownTags") ?? [])
@@ -185,6 +214,17 @@ class SceneDelegate: FlutterSceneDelegate {
         let id = uuid.uuidString.lowercased()
         let known = UserDefaults.standard.stringArray(forKey: "knownTags") ?? []
         guard known.contains(id) else { return }  // unknown tag: ignore
+
+        // Tijdens het vaste tijdvenster is de tag (als de gebruiker dat wil) een
+        // pauzeknop: tikken laat de app vragen hoe lang, nog eens tikken zet de
+        // apps eerder weer dicht.
+        switch FixedWindowShared.toggleFromTag() {
+        case .breakRequested, .resumed:
+            channel?.invokeMethod("windowChanged", arguments: nil)
+            return
+        case .notActive:
+            break
+        }
 
         let newState = !UserDefaults.standard.bool(forKey: "isBlocking")
         // Alleen de apps van het Tag-moment; zonder eigen keuze blokkeert dit niets.

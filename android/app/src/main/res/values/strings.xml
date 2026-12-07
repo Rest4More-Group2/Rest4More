@@ -4,4 +4,5 @@
     <string name="tag_unknown">Unknown tag. Pair it in the app first.</string>
     <string name="blocking_on">Blocking on</string>
     <string name="blocking_off">Blocking off</string>
+    <string name="window_resumed">Break over. Your apps are set aside again.</string>
 </resources>

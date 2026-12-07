@@ -166,7 +166,7 @@ class _UnblockedScreenState extends ConsumerState<UnblockedScreen>
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: _StatusChip(
+                      child: StatusChip(
                         label: soon
                             ? l10n.unblockedLockingSoonChip
                             : l10n.unblockedAvailableChip,
@@ -264,9 +264,10 @@ class _UnblockedScreenState extends ConsumerState<UnblockedScreen>
   }
 }
 
-/// Het label bovenaan: een gekleurde stip en een korte toestand.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.dot});
+/// Het label bovenaan: een gekleurde stip en een korte toestand. Ook gebruikt
+/// tijdens een pauze in het vaste tijdvenster.
+class StatusChip extends StatelessWidget {
+  const StatusChip({super.key, required this.label, required this.dot});
 
   final String label;
   final Color dot;

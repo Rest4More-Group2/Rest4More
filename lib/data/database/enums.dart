@@ -411,6 +411,7 @@ enum ConsentStatus implements DbEnum {
 enum MomentPlanKind implements DbEnum {
   evening('evening'),
   morning('morning'),
+  fixedWindow('fixed_window'),
   unknown('unknown');
 
   const MomentPlanKind(this.id);

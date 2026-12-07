@@ -15,7 +15,14 @@ import 'today_screen.dart' show RestPalette, RestType;
 /// sessie zelf loopt hier gewoon door; dit scherm raakt de timer en de
 /// blokkade niet aan.
 class EndEarlyScreen extends StatefulWidget {
-  const EndEarlyScreen({super.key, this.wait = waitDuration, this.now});
+  const EndEarlyScreen({
+    super.key,
+    this.wait = waitDuration,
+    this.now,
+    this.readyBody,
+    this.endLabel,
+    this.footnote,
+  });
 
   static const waitDuration = Duration(seconds: 5);
 
@@ -24,6 +31,12 @@ class EndEarlyScreen extends StatefulWidget {
 
   /// Alleen tests passen de klok aan.
   final DateTime Function()? now;
+
+  /// Eigen teksten voor wat er stopt, bijvoorbeeld het vaste tijdvenster.
+  /// Zonder gaat het over een sessie.
+  final String? readyBody;
+  final String? endLabel;
+  final String? footnote;
 
   @override
   State<EndEarlyScreen> createState() => _EndEarlyScreenState();
@@ -115,7 +128,8 @@ class _EndEarlyScreenState extends State<EndEarlyScreen>
                 const SizedBox(height: 12),
                 Text(
                   _unlocked
-                      ? AppLocalizations.of(context).endEarlyReadyBody
+                      ? widget.readyBody ??
+                            AppLocalizations.of(context).endEarlyReadyBody
                       : AppLocalizations.of(context).endEarlyWaitBody,
                   textAlign: TextAlign.center,
                   style: RestType.sans(16, color: RestPalette.accent),
@@ -133,6 +147,7 @@ class _EndEarlyScreenState extends State<EndEarlyScreen>
                 ),
                 const SizedBox(height: 12),
                 _EndSessionButton(
+                  label: widget.endLabel,
                   onPressed: _unlocked
                       ? () => Navigator.pop(context, true)
                       : null,
@@ -140,7 +155,8 @@ class _EndEarlyScreenState extends State<EndEarlyScreen>
                 const SizedBox(height: 16),
                 Text(
                   _unlocked
-                      ? AppLocalizations.of(context).endEarlyLogged
+                      ? widget.footnote ??
+                            AppLocalizations.of(context).endEarlyLogged
                       : AppLocalizations.of(context)
                             .endEarlyUnlockAfter(widget.wait.inSeconds),
                   textAlign: TextAlign.center,
@@ -212,9 +228,10 @@ class _KeepGoingButton extends StatelessWidget {
 
 /// Zelfde vorm als "End early" op het sessiescherm.
 class _EndSessionButton extends StatelessWidget {
-  const _EndSessionButton({required this.onPressed});
+  const _EndSessionButton({required this.onPressed, this.label});
 
   final VoidCallback? onPressed;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +247,7 @@ class _EndSessionButton extends StatelessWidget {
         minimumSize: const Size(double.infinity, 58),
       ),
       child: Text(
-        AppLocalizations.of(context).endSessionButton,
+        label ?? AppLocalizations.of(context).endSessionButton,
         style: RestType.sans(17, color: color, weight: FontWeight.w600),
       ),
     );

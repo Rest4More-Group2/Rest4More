@@ -96,6 +96,44 @@ class MainActivity : FlutterActivity() {
                     prefs.edit().remove("pendingUnblock").apply()
                     result.success(pending)
                 }
+                // Het vaste tijdvenster; zie FixedWindow.
+                "setWindowSchedule" -> {
+                    val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                    val packages = call.argument<List<String>>("packages") ?: emptyList()
+                    prefs.edit()
+                        .putString(FixedWindow.KEY_SCHEDULE, call.argument<String>("schedule"))
+                        .putStringSet(FixedWindow.KEY_PACKAGES, packages.toSet())
+                        .apply()
+                    result.success(null)
+                }
+                "getWindowState" -> {
+                    val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                    result.success(FixedWindow.state(prefs, System.currentTimeMillis()))
+                }
+                "pauseWindow" -> {
+                    val minutes = call.argument<Int>("minutes") ?: 0
+                    if (minutes < 1 || minutes > 60) {
+                        result.error("bad_request", "1-60 minutes required", null)
+                    } else {
+                        val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                        FixedWindow.pause(prefs, minutes, System.currentTimeMillis())
+                        result.success(null)
+                    }
+                }
+                "takeWindowBreakRequest" -> {
+                    val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                    result.success(FixedWindow.takeBreakRequest(prefs, System.currentTimeMillis()))
+                }
+                "resumeWindow" -> {
+                    val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                    FixedWindow.resume(prefs)
+                    result.success(null)
+                }
+                "stopWindow" -> {
+                    val prefs = getSharedPreferences("app_blocker_prefs", Context.MODE_PRIVATE)
+                    FixedWindow.stop(prefs, System.currentTimeMillis())
+                    result.success(null)
+                }
                 "isAccessibilityEnabled" -> result.success(isAccessibilityServiceEnabled())
                 "openAccessibilitySettings" -> {
                     startActivity(

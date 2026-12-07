@@ -95,6 +95,17 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 ),
                 const SizedBox(height: 8),
                 _momentCard(
+                  id: 'window',
+                  title: MomentIntro.window.title(AppLocalizations.of(context)),
+                  iconIndex: MomentIntro.window.iconIndex,
+                  description: MomentIntro.window.description(AppLocalizations.of(context)),
+                  builder: (_) => MomentIntroScreen(
+                    intro: MomentIntro.window,
+                    next: (_) => const SavedFixedWindowScreen(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _momentCard(
                   id: 'evening',
                   title: MomentIntro.evening.title(AppLocalizations.of(context)),
                   iconIndex: MomentIntro.evening.iconIndex,

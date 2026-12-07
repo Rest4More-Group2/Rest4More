@@ -146,7 +146,7 @@ class _UnblockFlowScreenState extends ConsumerState<UnblockFlowScreen> {
                       Expanded(
                         child: switch (_step) {
                           _Step.choose => _chooseStep(),
-                          _Step.pause => _PauseStep(
+                          _Step.pause => BreathePauseStep(
                             duration: widget.pause,
                             onContinue: () =>
                                 setState(() => _step = _Step.duration),
@@ -324,20 +324,25 @@ class _UnblockFlowScreenState extends ConsumerState<UnblockFlowScreen> {
   }
 }
 
-/// De pauze: een balk die langzaam vol loopt. Er is niets om te doen en niets
+/// De pauze: een balk die langzaam vol loopt. Ook gebruikt voor een pauze in
+/// het vaste tijdvenster (zie `WindowBreakFlowScreen`). Er is niets om te doen en niets
 /// over te slaan; pas daarna verschijnt AppLocalizations.of(context).continueLabel. Het aftellen is bewust niet
 /// in beeld, dat maakt onrustig.
-class _PauseStep extends StatefulWidget {
-  const _PauseStep({required this.duration, required this.onContinue});
+class BreathePauseStep extends StatefulWidget {
+  const BreathePauseStep({
+    super.key,
+    required this.duration,
+    required this.onContinue,
+  });
 
   final Duration duration;
   final VoidCallback onContinue;
 
   @override
-  State<_PauseStep> createState() => _PauseStepState();
+  State<BreathePauseStep> createState() => _BreathePauseStepState();
 }
 
-class _PauseStepState extends State<_PauseStep>
+class _BreathePauseStepState extends State<BreathePauseStep>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
       AnimationController(vsync: this, duration: widget.duration)

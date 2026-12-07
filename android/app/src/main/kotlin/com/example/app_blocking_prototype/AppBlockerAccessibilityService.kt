@@ -19,9 +19,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
         val pkg = event?.packageName?.toString()
         // Een bewust tijdelijk vrijgegeven app blijft open tot de tijd om is.
-        val granted = pkg != null && UnblockGrants.isGranted(prefs, pkg, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val granted = pkg != null && UnblockGrants.isGranted(prefs, pkg, now)
+        // Het vaste tijdvenster blokkeert zijn eigen apps, los van een moment.
+        val byMoment = isBlocking && pkg != null && pkg in blockedPackages
+        val byWindow = pkg != null && FixedWindow.blocks(prefs, pkg, now)
 
-        if (isBlocking && pkg != null && pkg in blockedPackages && !granted) {
+        if ((byMoment || byWindow) && !granted) {
             Log.e(appBlocker, "Blocking App: $pkg")
             // Het blokkeerscherm weet zo welke app het vrij kan laten geven.
             prefs.edit().putString("lastBlockedPackage", pkg).apply()

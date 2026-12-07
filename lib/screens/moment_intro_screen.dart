@@ -5,7 +5,7 @@ import 'moments_widgets.dart';
 import 'today_screen.dart' show RestPalette, RestType;
 
 /// Welk moment een openingsscherm beschrijft.
-enum MomentIntroKind { focus, reading, evening, morning }
+enum MomentIntroKind { focus, reading, evening, morning, window }
 
 /// De tekst en het icoon van het openingsscherm van een moment. De teksten
 /// komen uit de vertalingen, dus ze worden pas bij het tonen opgehaald.
@@ -19,12 +19,14 @@ class MomentIntro {
   static const reading = MomentIntro._(MomentIntroKind.reading, 2);
   static const evening = MomentIntro._(MomentIntroKind.evening, 3);
   static const morning = MomentIntro._(MomentIntroKind.morning, 0);
+  static const window = MomentIntro._(MomentIntroKind.window, 5);
 
   String title(AppLocalizations l10n) => switch (kind) {
       MomentIntroKind.focus => l10n.momentFocusTitle,
       MomentIntroKind.reading => l10n.momentReadingTitle,
       MomentIntroKind.evening => l10n.momentEveningTitle,
       MomentIntroKind.morning => l10n.momentMorningTitle,
+      MomentIntroKind.window => l10n.momentWindowTitle,
       };
 
   String description(AppLocalizations l10n) => switch (kind) {
@@ -32,6 +34,7 @@ class MomentIntro {
       MomentIntroKind.reading => l10n.momentReadingDescription,
       MomentIntroKind.evening => l10n.momentEveningDescription,
       MomentIntroKind.morning => l10n.momentMorningDescription,
+      MomentIntroKind.window => l10n.momentWindowDescription,
       };
 
   /// Het korte label onder de beschrijving.
@@ -40,6 +43,7 @@ class MomentIntro {
       MomentIntroKind.reading => l10n.momentReadingPill,
       MomentIntroKind.evening => l10n.momentEveningPill,
       MomentIntroKind.morning => l10n.momentMorningPill,
+      MomentIntroKind.window => l10n.momentWindowPill,
       };
 
   /// Kopje boven de drie stappen.
@@ -48,6 +52,7 @@ class MomentIntro {
       MomentIntroKind.reading => l10n.momentReadingHeading,
       MomentIntroKind.evening => l10n.momentEveningHeading,
       MomentIntroKind.morning => l10n.momentMorningHeading,
+      MomentIntroKind.window => l10n.momentWindowHeading,
       };
 
   List<String> steps(AppLocalizations l10n) => switch (kind) {
@@ -55,6 +60,7 @@ class MomentIntro {
       MomentIntroKind.reading => [l10n.momentReadingStep1, l10n.momentReadingStep2, l10n.momentReadingStep3],
       MomentIntroKind.evening => [l10n.momentEveningStep1, l10n.momentEveningStep2, l10n.momentEveningStep3],
       MomentIntroKind.morning => [l10n.momentMorningStep1, l10n.momentMorningStep2, l10n.momentMorningStep3],
+      MomentIntroKind.window => [l10n.momentWindowStep1, l10n.momentWindowStep2, l10n.momentWindowStep3],
       };
 
   String quote(AppLocalizations l10n) => switch (kind) {
@@ -62,6 +68,7 @@ class MomentIntro {
       MomentIntroKind.reading => l10n.momentReadingQuote,
       MomentIntroKind.evening => l10n.momentEveningQuote,
       MomentIntroKind.morning => l10n.momentMorningQuote,
+      MomentIntroKind.window => l10n.momentWindowQuote,
       };
 
   String buttonLabel(AppLocalizations l10n) => switch (kind) {
@@ -69,12 +76,14 @@ class MomentIntro {
       MomentIntroKind.reading => l10n.momentReadingButton,
       MomentIntroKind.evening => l10n.momentEveningButton,
       MomentIntroKind.morning => l10n.momentMorningButton,
+      MomentIntroKind.window => l10n.momentWindowButton,
       };
 }
 
 /// Het openingsscherm van een moment. Zelfde opbouw voor Focus, Reading,
-/// Evening en Morning: terug, icoon, titel, beschrijving, drie stappen en één
-/// grote knop die naar de instellingen van het moment gaat.
+/// Evening, Morning en het vaste tijdvenster: terug, icoon, titel,
+/// beschrijving, drie stappen en één grote knop die naar de instellingen van
+/// het moment gaat.
 class MomentIntroScreen extends StatelessWidget {
   const MomentIntroScreen({
     super.key,

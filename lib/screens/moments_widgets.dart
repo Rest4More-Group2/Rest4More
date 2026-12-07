@@ -111,6 +111,12 @@ class _MomentIconPainter extends CustomPainter {
           );
         }
         break;
+      case 5:
+        // A clock for the fixed time window: a set start and end.
+        canvas.drawCircle(const Offset(12, 12), 9, pen);
+        canvas.drawLine(const Offset(12, 12), const Offset(12, 7), pen);
+        canvas.drawLine(const Offset(12, 12), const Offset(15.5, 14), pen);
+        break;
     }
     canvas.restore();
   }

@@ -2334,4 +2334,239 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get nfcGuideOneGentleTap => 'Eén zachte tik';
+
+  @override
+  String get momentWindowTitle => 'Vast tijdvenster';
+
+  @override
+  String get momentWindowDescription =>
+      'Zet je apps opzij voor de uren die je kiest, zoals werk of studie.';
+
+  @override
+  String get momentWindowPill => 'Jouw uren, beschermd';
+
+  @override
+  String get momentWindowHeading => 'Maak ruimte voor je uren';
+
+  @override
+  String get momentWindowStep1 => 'Kies wanneer je venster begint en eindigt.';
+
+  @override
+  String get momentWindowStep2 => 'Kies welke apps er tussendoor opzij gaan.';
+
+  @override
+  String get momentWindowStep3 =>
+      'Neem een pauze met je tag als je er een nodig hebt.';
+
+  @override
+  String get momentWindowQuote => 'Focus is een plek waar je naar terug kunt.';
+
+  @override
+  String get momentWindowButton => 'Plan je venster';
+
+  @override
+  String get windowSubtitle =>
+      'Kies een begin en een einde. Wij zetten je apps ertussen opzij.';
+
+  @override
+  String get saveWindow => 'Venster opslaan';
+
+  @override
+  String get windowOpenRunning => 'Lopend venster openen';
+
+  @override
+  String get windowNotifyTitle => 'Je vaste tijdvenster';
+
+  @override
+  String windowNotifyBodyBlocking(String start, String end) {
+    return 'Van $start tot $end. Je apps staan opzij; tik je tag voor een pauze.';
+  }
+
+  @override
+  String windowNotifyBodyBlockingNoTag(String start, String end) {
+    return 'Van $start tot $end. Je apps staan opzij.';
+  }
+
+  @override
+  String windowNotifyBody(String start, String end) {
+    return 'Van $start tot $end.';
+  }
+
+  @override
+  String windowTooShort(int minutes) {
+    return 'Minstens $minutes minuten';
+  }
+
+  @override
+  String get windowActionFailed =>
+      'We konden je venster nu niet aanpassen. Probeer het opnieuw.';
+
+  @override
+  String get windowBlockTitle => 'Blokkeren';
+
+  @override
+  String get windowBlockLabel => 'Apps opzij zetten tijdens het venster';
+
+  @override
+  String get windowBlockOffNote =>
+      'Zonder blokkeren herinnert het venster je alleen aan de start.';
+
+  @override
+  String get windowDaysTitle => 'Tijden per dag';
+
+  @override
+  String get windowDaysNote =>
+      'Een einde voor het begin hoort bij de dag erna, dus een nachtdienst op vrijdag kan eindigen op zaterdag om 06:00.';
+
+  @override
+  String get windowEndsNextDay => 'Eindigt de dag erna';
+
+  @override
+  String get windowStartLabel => 'Begintijd';
+
+  @override
+  String get windowEndLabel => 'Eindtijd';
+
+  @override
+  String get windowNotifyLabel => 'Waarschuwing voordat je venster begint';
+
+  @override
+  String get windowNotifyAtStart => 'Bij de start';
+
+  @override
+  String get windowUseTagTitle => 'Je tag';
+
+  @override
+  String get windowUseTagLabel => 'Pauzeren met mijn tag';
+
+  @override
+  String get windowUseTagNote =>
+      'Tik je tag tijdens het venster voor een pauze. Tik nog eens om de pauze eerder te beëindigen. Neem een pauze werkt ook zonder tag.';
+
+  @override
+  String get windowUseTagOffNote =>
+      'Je tag doet niets met dit venster. Gebruik Neem een pauze in de app.';
+
+  @override
+  String get windowUseTagNoTags =>
+      'Je hebt nog geen gekoppelde tag. Koppel er een bij het Tag-moment om ermee te pauzeren.';
+
+  @override
+  String get windowTagTipTitle => 'Waar ligt je tag?';
+
+  @override
+  String get windowTagTipBody =>
+      'Een tag op je bureau maakt een pauze een kort loopje. Eén in de keuken maakt van elke pauze een echte pauze.';
+
+  @override
+  String yourWeekdayWindow(String day) {
+    return 'Jouw venster op $day';
+  }
+
+  @override
+  String get windowHeadsUpDetail => 'Een herinnering dat je venster zo begint.';
+
+  @override
+  String get windowStarts => 'Venster begint';
+
+  @override
+  String get windowEnds => 'Venster eindigt';
+
+  @override
+  String get windowEndsBlockingEnds => 'Venster eindigt · blokkeren stopt';
+
+  @override
+  String get windowNoNext => 'Deze week geen venster gepland.';
+
+  @override
+  String windowNext(String day, String start, String end) {
+    return 'Volgende: $day $start – $end';
+  }
+
+  @override
+  String windowRangeLine(String range) {
+    return 'Venster $range';
+  }
+
+  @override
+  String windowStatusRunning(String end) {
+    return 'Je venster loopt tot $end.';
+  }
+
+  @override
+  String windowStatusPaused(String time) {
+    return 'Je pauze duurt tot $time.';
+  }
+
+  @override
+  String windowStoppedBody(String end) {
+    return 'Je apps zijn beschikbaar tot $end. Het volgende venster begint zoals gepland.';
+  }
+
+  @override
+  String get windowStartAgain => 'Apps weer opzij zetten';
+
+  @override
+  String get windowOnBreak => 'Pauze';
+
+  @override
+  String windowPausesToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pauzes vandaag',
+      one: '1 pauze vandaag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get windowTakeBreak => 'Neem een pauze';
+
+  @override
+  String get windowOrTapTag => 'Of tik je tag.';
+
+  @override
+  String get windowScanToResume => 'Scan tag om de pauze te beëindigen';
+
+  @override
+  String get windowStopReadyBody =>
+      'Wil je dit venster eerder stoppen, of doorgaan?';
+
+  @override
+  String get windowStopConfirm => 'Venster stoppen';
+
+  @override
+  String get windowStopBody =>
+      'Je apps zijn beschikbaar tot het venster eindigt. Het volgende venster begint zoals gepland.';
+
+  @override
+  String get windowHoldTagToPause =>
+      'Houd je iPhone bij je tag om je pauze te starten';
+
+  @override
+  String get windowHoldTagToResume =>
+      'Houd je iPhone bij je tag om je pauze te beëindigen';
+
+  @override
+  String get windowBreakSheetTitle => 'Hoe lang pauze heb je nodig?';
+
+  @override
+  String get windowBreakSheetBodyTag =>
+      'Je tikte je tag. Na de pauze vergrendelen je apps vanzelf weer.';
+
+  @override
+  String get windowBreakLengthLabel => 'Minuten pauze';
+
+  @override
+  String get windowStartBreak => 'Pauze starten';
+
+  @override
+  String get windowStartingBreak => 'Starten…';
+
+  @override
+  String get windowBreakScanTag => 'Scan tag om te starten';
+
+  @override
+  String get windowBreakWithoutTag => 'Zonder tag';
 }

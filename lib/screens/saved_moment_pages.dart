@@ -1,11 +1,16 @@
 import 'package:rest4more/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rest4more/data/moments/fixed_window.dart';
+import 'package:rest4more/data/moments/fixed_window_sync.dart';
 import 'package:rest4more/data/moments/moment_plans.dart';
+import 'package:rest4more/data/tags/tag_service.dart';
 import 'package:rest4more/data/moments/moment_schedule.dart';
 import 'package:rest4more/providers/repository_providers.dart';
 
 import 'evening_screen.dart';
+import 'fixed_window_screen.dart';
+import 'window_run_screen.dart';
 import 'morning_screen.dart';
 import 'manual_routine_screen.dart';
 
@@ -185,6 +190,55 @@ class SavedMorningScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Pagina van het vaste tijdvenster met het bewaarde plan. Opslaan schrijft het
+/// plan weg, geeft het schema aan het toestel en zet de startmeldingen klaar.
+class SavedFixedWindowScreen extends ConsumerWidget {
+  const SavedFixedWindowScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.read(fixedWindowStoreProvider);
+    final service = ref.read(fixedWindowServiceProvider);
+    final l10n = AppLocalizations.of(context);
+
+    Future<({FixedWindowPlan plan, bool hasTags, bool running})> load() async {
+      final plan = await store.load() ?? FixedWindowPlan.initial();
+      final tags =
+          await TagService.getKnownTags().catchError((_) => <String>[]);
+      final status = await service.status().catchError((_) => const WindowStatus());
+      return (plan: plan, hasTags: tags.isNotEmpty, running: status.active != null);
+    }
+
+    return _SavedPage(
+      load: load,
+      builder: (loaded) => FixedWindowScreen(
+        initial: loaded.plan,
+        hasTags: loaded.hasTags,
+        onOpenRunning: loaded.running
+            ? () => Navigator.of(context).pushReplacement<void, void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const WindowRunScreen(),
+                  ),
+                )
+            : null,
+        onSave: (plan) => saveAndClose(
+          context,
+          l10n.momentWindowTitle,
+          () async {
+            await store.save(plan);
+            await syncFixedWindow(
+              plan: plan,
+              service: service,
+              scheduler: ref.read(reminderSchedulerProvider),
+              text: windowStartText(l10n, plan),
+            );
+          },
+        ),
       ),
     );
   }

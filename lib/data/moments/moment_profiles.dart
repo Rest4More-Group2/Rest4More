@@ -11,7 +11,8 @@ enum MomentKind {
   reading('Reading', null),
   evening('Evening', BlockContext.evening),
   morning('Morning', null),
-  tag('Tag', null);
+  tag('Tag', null),
+  window('Fixed window', BlockContext.work);
 
   const MomentKind(this.profileName, this.context);
 

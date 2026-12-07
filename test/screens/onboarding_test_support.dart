@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rest4more/data/database/app_database.dart';
 import 'package:rest4more/data/notifications/daily_reminder_plan.dart';
@@ -79,6 +80,12 @@ class FakeReminderScheduler implements ReminderScheduler {
   @override
   Future<String?> launchedFromSessionEnd() async => null;
 
+  List<WindowStartReminder> windowStarts = const [];
+
+  @override
+  Future<void> scheduleWindowStarts(List<WindowStartReminder> reminders) async =>
+      windowStarts = List.of(reminders);
+
   @override
   Future<void> scheduleSessionEnd({
     required String sessionId,
@@ -121,6 +128,7 @@ Future<AppDatabase> pumpScreen(
   AppDatabase? db,
   NotificationPermission? permission,
   ReminderScheduler? scheduler,
+  List<Override> overrides = const [],
 }) async {
   // De schermen hebben vaste hoogtes. In de testfont (Ahem) lopen sommige
   // kaarten over, dat zegt niets over wat er wordt opgeslagen. Layoutfouten
@@ -148,6 +156,7 @@ Future<AppDatabase> pumpScreen(
         reminderSchedulerProvider.overrideWithValue(
           scheduler ?? FakeReminderScheduler(),
         ),
+        ...overrides,
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
