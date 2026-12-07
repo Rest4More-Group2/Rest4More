@@ -18,6 +18,8 @@ import 'progress_tab.dart';
 import 'today_screen.dart' show RestPalette, RestType;
 import 'today_tab.dart';
 
+import 'saved_moment_pages.dart';
+
 /// The app after onboarding. Daily reminder taps open Today; a session-end
 /// notification tap returns to the still-active Focus or Reading session.
 class AppShell extends ConsumerStatefulWidget {
@@ -41,6 +43,8 @@ class _AppShellState extends ConsumerState<AppShell>
   String? _openingSessionId;
   StreamSubscription<EveningReminderTap>? _eveningReminderTaps;
   String? _openingEvening;
+  StreamSubscription<int>? _morningReminderTaps;
+  int? _openingMorning;
 
   @override
   void initState() {
@@ -71,6 +75,13 @@ class _AppShellState extends ConsumerState<AppShell>
     scheduler.launchedFromEveningReminder().then((tap) {
       if (tap != null) _openEveningReminder(tap);
     }, onError: (Object _) {});
+    
+    _morningReminderTaps =
+    scheduler.morningReminderTaps.listen(_openMorningReminder);
+
+     scheduler.launchedFromMorningReminder().then((weekday) {
+      if (weekday != null) _openMorningReminder(weekday);
+    }, onError: (Object _) {});
   }
 
   @override
@@ -79,6 +90,7 @@ class _AppShellState extends ConsumerState<AppShell>
     _taps?.cancel();
     _sessionEndTaps?.cancel();
     _eveningReminderTaps?.cancel();
+    _morningReminderTaps?.cancel();
     super.dispose();
   }
 
@@ -160,6 +172,37 @@ class _AppShellState extends ConsumerState<AppShell>
       }
     }
   }
+
+  Future<void> _openMorningReminder(int weekday) async {
+  if (!mounted || _openingMorning == weekday) return;
+  _openingMorning = weekday;
+
+  try {
+    final plan = await ref.read(momentPlanStoreProvider).loadMorning();
+    if (!mounted || _openingMorning != weekday || plan == null) return;
+
+    final enabled = plan.days.any(
+      (day) => day.weekday == weekday && day.enabled,
+    );
+    if (!enabled || plan.steps.isEmpty) return;
+
+    final navigator = Navigator.of(context);
+    navigator.popUntil((route) => route.isFirst);
+    setState(() => _selectedTab = _momentsTab);
+
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const SavedMorningScreen(fromReminder: true),
+      ),
+    );
+  } catch (error) {
+    debugPrint('[morning-reminder] Could not open reminder: $error');
+  } finally {
+    if (_openingMorning == weekday) {
+      _openingMorning = null;
+    }
+  }
+}
 
   void _selectTab(int index) {
     setState(() => _selectedTab = index);

@@ -145,53 +145,115 @@ class SavedEveningScreen extends ConsumerWidget {
 }
 
 class SavedMorningScreen extends ConsumerWidget {
-  const SavedMorningScreen({super.key});
+  const SavedMorningScreen({super.key, this.fromReminder = false});
+
+  final bool fromReminder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.read(momentPlanStoreProvider);
-    return _SavedPage(
-      load: () async => await store.loadMorning() ?? MorningPlan.initial(),
-      builder: (plan) => MorningScreen(
-        initial: plan,
-        onSave: (p) => saveAndClose(
-          context,
-          AppLocalizations.of(context).momentMorningTitle,
-          () => store.saveMorning(p),
+    final scheduler = ref.read(reminderSchedulerProvider);
+    final isDutch = Localizations.localeOf(context).languageCode == 'nl';
+
+    Future<void> saveMorning(MorningPlan plan) async {
+      await store.saveMorning(plan);
+
+      for (final day in plan.days) {
+        await scheduler.setMorningReminder(
+          weekday: day.weekday,
+          wakeMinutes: day.enabled && plan.steps.isNotEmpty
+              ? day.wakeMinutes
+              : null,
+          title: isDutch
+              ? 'Tijd voor je ochtendroutine'
+              : 'Time for your morning routine',
+          body: isDutch
+              ? 'Tik om je ochtendroutine te openen.'
+              : 'Tap to open your morning routine.',
+        );
+      }
+    }
+
+    Future<void> startMorning(MorningPlan plan) async {
+      try {
+        await saveMorning(plan);
+      } on Object {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).couldNotSaveMorning),
+            ),
+          );
+        }
+        return;
+      }
+
+      if (!context.mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ManualRoutineScreen(
+            kind: MomentKind.morning,
+            minutes: totalMinutes(plan.steps),
+            strict: false,
+          ),
         ),
-        onStartNow: (p) async {
-          try {
-            await store.saveMorning(p);
-          } on Object {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    AppLocalizations.of(context).couldNotSaveMorning,
+      );
+    }
+
+    return _SavedPage<MorningPlan>(
+      load: () async => await store.loadMorning() ?? MorningPlan.initial(),
+      builder: (plan) {
+        if (fromReminder) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context).momentMorningTitle),
+            ),
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isDutch
+                            ? 'Tijd voor je ochtendroutine'
+                            : 'Time for your morning routine',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: plan.steps.isEmpty
+                            ? null
+                            : () => startMorning(plan),
+                        child: Text(
+                          isDutch
+                              ? 'Start je ochtendroutine'
+                              : 'Start morning routine',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              );
-            }
-            return;
-          }
-          if (!context.mounted) return;
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => ManualRoutineScreen(
-                kind: MomentKind.morning,
-                minutes: totalMinutes(p.steps),
-                strict: false,
               ),
             ),
           );
-        },
-      ),
+        }
+
+        return MorningScreen(
+          initial: plan,
+          onSave: (p) => saveAndClose(
+            context,
+            AppLocalizations.of(context).momentMorningTitle,
+            () => saveMorning(p),
+          ),
+          onStartNow: startMorning,
+        );
+      },
     );
   }
 }
-
-/// Bewaart en meldt het resultaat. Toont "saved" pas als het wegschrijven echt
-/// gelukt is.
 Future<void> saveAndClose(
   BuildContext context,
   String name,
