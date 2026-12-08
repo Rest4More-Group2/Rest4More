@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rest4more/data/moments/moment_schedule.dart';
 import 'package:rest4more/data/moments/moment_profiles.dart';
 import 'package:rest4more/data/moments/session_runner.dart';
+import 'package:rest4more/data/database/converters.dart' show RoutineStepData;
 import 'package:rest4more/providers/notification_providers.dart';
 import 'package:rest4more/providers/progress_providers.dart';
 import 'package:rest4more/providers/repository_providers.dart';
@@ -22,6 +23,7 @@ import 'end_early_screen.dart';
 import 'end_reason_sheet.dart';
 import 'moments_form_widgets.dart';
 import 'moments_widgets.dart';
+import 'routine_step_progress.dart';
 import 'session_setup_screen.dart';
 import 'unblock_flow_screen.dart';
 import 'unblocked_screen.dart';
@@ -80,6 +82,7 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
     with WidgetsBindingObserver {
   _Phase _phase = _Phase.starting;
   RunningSession? _session;
+  List<RoutineStepData>? _routineSteps;
   String? _error;
   Timer? _ticker;
   bool _endedEarly = false;
@@ -169,7 +172,27 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
     });
   }
 
+  /// Use the saved (editable) routine steps for the active timer.
+  Future<void> _loadRoutineSteps(MomentKind kind) async {
+    if (kind != MomentKind.morning && kind != MomentKind.evening) return;
+    try {
+      final store = ref.read(momentPlanStoreProvider);
+      final List<RoutineStepData> steps = kind == MomentKind.morning
+          ? (await store.loadMorning())?.steps ?? starterMorningSteps
+          : (await store.loadEvening())?.steps ?? starterEveningSteps;
+      if (mounted) setState(() => _routineSteps = steps);
+    } catch (error) {
+      debugPrint('[routine-steps] Could not load saved steps: $error');
+      if (mounted) {
+        setState(() => _routineSteps = kind == MomentKind.morning
+            ? starterMorningSteps
+            : starterEveningSteps);
+      }
+    }
+  }
+
   void _run(RunningSession session) {
+    _loadRoutineSteps(session.kind);
     HapticFeedback.lightImpact();
     setState(() {
       _session = session;
@@ -492,6 +515,28 @@ class _SessionRunScreenState extends ConsumerState<SessionRunScreen>
         final progress = isOvertime || session.total.inSeconds == 0
             ? 1.0
             : 1 - left.inSeconds / session.total.inSeconds;
+        if ((session.kind == MomentKind.morning ||
+                session.kind == MomentKind.evening) &&
+            _routineSteps != null &&
+            _routineSteps!.isNotEmpty) {
+          return [
+            RoutineStepProgress(
+              steps: _routineSteps!,
+              elapsed: now.difference(session.startedAt) -
+                  session.pausedFor(now),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              isOvertime
+                  ? AppLocalizations.of(context).sessionOvertimeBody
+                  : AppLocalizations.of(context).appsSetAsideUntil(
+                      formatTime(session.endsAt(now).toLocal()),
+                    ),
+              textAlign: TextAlign.center,
+              style: RestType.sans(15, color: RestPalette.accent),
+            ),
+          ];
+        }
         return [
           MomentTimerDisplay(
             clockText: formatClock(isOvertime ? over : left),

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:rest4more/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rest4more/data/moments/moment_blocking.dart';
 import 'package:rest4more/data/moments/moment_profiles.dart';
+import 'package:rest4more/data/moments/moment_schedule.dart';
+import 'package:rest4more/data/database/converters.dart' show RoutineStepData;
 import 'package:rest4more/l10n/format.dart';
 import 'package:rest4more/providers/progress_providers.dart';
 import 'package:rest4more/providers/repository_providers.dart';
@@ -10,6 +14,7 @@ import 'package:rest4more/providers/repository_providers.dart';
 import 'end_reason_sheet.dart';
 import 'nfc_scan_screen.dart';
 import 'session_run_screen.dart';
+import 'routine_step_progress.dart';
 import 'today_screen.dart' show RestPalette, RestType;
 
 /// Starts the routine immediately rather than waiting for its scheduled time.
@@ -47,6 +52,9 @@ class _StrictManualEveningState extends ConsumerState<_StrictManualEvening> {
   bool _busy = true;
   bool _active = false;
   String? _error;
+  List<RoutineStepData> _steps = starterEveningSteps;
+  DateTime? _startedAt;
+  Timer? _stepTicker;
 
   MomentBlocking get _blocking =>
       MomentBlocking(ref.read(momentProfileServiceProvider));
@@ -55,6 +63,24 @@ class _StrictManualEveningState extends ConsumerState<_StrictManualEvening> {
   void initState() {
     super.initState();
     Future<void>.microtask(_start);
+    Future<void>.microtask(_loadSteps);
+  }
+
+  @override
+  void dispose() {
+    _stepTicker?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadSteps() async {
+    try {
+      final plan = await ref.read(momentPlanStoreProvider).loadEvening();
+      if (mounted) {
+        setState(() => _steps = plan?.steps ?? starterEveningSteps);
+      }
+    } catch (error) {
+      debugPrint('[routine-steps] Could not load evening steps: $error');
+    }
   }
 
   Future<void> _start() async {
@@ -64,7 +90,15 @@ class _StrictManualEveningState extends ConsumerState<_StrictManualEvening> {
     });
     try {
       await _blocking.setBlocking(widget.kind, true);
-      if (mounted) setState(() => _active = true);
+      if (mounted) {
+        setState(() {
+          _active = true;
+          _startedAt = DateTime.now();
+        });
+        _stepTicker ??= Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted && _active) setState(() {});
+        });
+      }
       await _logStart();
     } catch (_) {
       if (mounted) {
@@ -145,6 +179,13 @@ class _StrictManualEveningState extends ConsumerState<_StrictManualEvening> {
                 AppLocalizations.of(context).strictEveningActive,
                 style: RestType.sans(16),
               ),
+            if (_active && _startedAt != null && _steps.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              RoutineStepProgress(
+                steps: _steps,
+                elapsed: DateTime.now().difference(_startedAt!),
+              ),
+            ],
             if (!_busy) ...[
               const SizedBox(height: 24),
               FilledButton(

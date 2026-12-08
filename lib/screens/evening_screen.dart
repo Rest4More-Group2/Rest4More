@@ -1,3 +1,4 @@
+
 import 'package:rest4more/l10n/format.dart';
 import 'package:rest4more/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -8,10 +9,11 @@ import 'package:rest4more/data/moments/moment_schedule.dart';
 import 'moment_apps_section.dart';
 import 'moments_form_widgets.dart';
 import 'routine_steps_editor.dart';
+import 'scheduled_routine_slots.dart';
 import 'today_screen.dart' show RestType;
 
-/// Avondpagina: je kiest wanneer je naar bed gaat en wat je avond bevat, de
-/// app telt terug.
+/// Avondpagina: je kiest wanneer je naar bed gaat en wat je avond bevat,
+/// de app telt terug.
 class EveningScreen extends StatefulWidget {
   const EveningScreen({
     super.key,
@@ -38,24 +40,32 @@ class _EveningScreenState extends State<EveningScreen> {
 
   Future<void> _startNow() async {
     if (_starting || widget.onStartNow == null) return;
+
     setState(() => _starting = true);
+
     try {
       await widget.onStartNow!(_plan);
     } finally {
-      if (mounted) setState(() => _starting = false);
+      if (mounted) {
+        setState(() => _starting = false);
+      }
     }
   }
 
   void _setDay(EveningDay day) => setState(() {
     _plan = _plan.copyWith(
-      days: [for (final d in _plan.days) d.weekday == day.weekday ? day : d],
+      days: [
+        for (final d in _plan.days)
+          d.weekday == day.weekday ? day : d,
+      ],
     );
   });
 
   void _setAllTimes(int minutes) => setState(() {
     _plan = _plan.copyWith(
       days: [
-        for (final day in _plan.days) day.copyWith(bedtimeMinutes: minutes),
+        for (final day in _plan.days)
+          day.copyWith(bedtimeMinutes: minutes),
       ],
     );
   });
@@ -64,10 +74,20 @@ class _EveningScreenState extends State<EveningScreen> {
   ({EveningDay day, EveningTimes times})? _preview() {
     final now = widget.now ?? DateTime.now();
     final total = totalMinutes(_plan.steps);
+
     for (var i = 0; i < 7; i++) {
-      final date = DateTime(now.year, now.month, now.day + i);
-      final day = _plan.days.firstWhere((d) => d.weekday == date.weekday);
+      final date = DateTime(
+        now.year,
+        now.month,
+        now.day + i,
+      );
+
+      final day = _plan.days.firstWhere(
+        (d) => d.weekday == date.weekday,
+      );
+
       if (!day.enabled) continue;
+
       return (
         day: day,
         times: eveningTimes(
@@ -79,6 +99,7 @@ class _EveningScreenState extends State<EveningScreen> {
         ),
       );
     }
+
     return null;
   }
 
@@ -87,40 +108,52 @@ class _EveningScreenState extends State<EveningScreen> {
     final preview = _preview();
     final strict = _plan.end == EveningEnd.atNextScan;
     final steps = _plan.steps;
+    final l10n = AppLocalizations.of(context);
+
     return MomentPage(
-      title: AppLocalizations.of(context).momentEveningTitle,
-      subtitle: AppLocalizations.of(context).eveningSubtitle,
+      title: l10n.momentEveningTitle,
+      subtitle: l10n.eveningSubtitle,
+
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           MomentPrimaryButton(
             label: _starting
-                ? AppLocalizations.of(context).startingRoutine
-                : AppLocalizations.of(context).startEveningNow,
-            onPressed: _starting || widget.onStartNow == null || steps.isEmpty
+                ? l10n.startingRoutine
+                : l10n.startEveningNow,
+            onPressed:
+                _starting ||
+                    widget.onStartNow == null ||
+                    steps.isEmpty
                 ? null
                 : _startNow,
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: _starting || widget.onSave == null || steps.isEmpty
+            onPressed:
+                _starting ||
+                    widget.onSave == null ||
+                    steps.isEmpty
                 ? null
                 : () => widget.onSave!(_plan),
-            child: Text(AppLocalizations.of(context).saveEvening),
+            child: Text(l10n.saveEvening),
           ),
         ],
       ),
+
       children: [
         const MomentAppsSection(kind: MomentKind.evening),
+
+        // Bedtime settings
         MomentSection(
-          title: AppLocalizations.of(context).bedtimePerDay,
-          note: AppLocalizations.of(context).bedtimeNote,
+          title: l10n.bedtimePerDay,
+          note: l10n.bedtimeNote,
           child: Column(
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text(AppLocalizations.of(context).setTimeForAllDays),
+                    child: Text(l10n.setTimeForAllDays),
                   ),
                   TimeButton(
                     minutes: _plan.days.first.bedtimeMinutes,
@@ -131,107 +164,145 @@ class _EveningScreenState extends State<EveningScreen> {
               const SizedBox(height: 8),
               for (final day in _plan.days)
                 WeekdayTimeRow(
-                  name: localizedWeekday(context, day.weekday),
+                  name: localizedWeekday(
+                    context,
+                    day.weekday,
+                  ),
                   enabled: day.enabled,
                   minutes: day.bedtimeMinutes,
                   hint: day.bedtimeAfterMidnight
-                      ? AppLocalizations.of(context).eveningAfterMidnight
+                      ? l10n.eveningAfterMidnight
                       : null,
-                  onEnabled: (v) => _setDay(day.copyWith(enabled: v)),
-                  onMinutes: (m) => _setDay(day.copyWith(bedtimeMinutes: m)),
+                  onEnabled: (v) =>
+                      _setDay(day.copyWith(enabled: v)),
+                  onMinutes: (m) => _setDay(
+                    day.copyWith(bedtimeMinutes: m),
+                  ),
                 ),
             ],
           ),
         ),
+
+        // Routine activities
         MomentSection(
-          title: AppLocalizations.of(context).yourEvening,
-          note: AppLocalizations.of(context).yourEveningNote,
+          title: l10n.yourEvening,
+          note: l10n.yourEveningNote,
           child: RoutineStepsEditor(
             steps: steps,
             library: eveningStepLibrary,
-            onChanged: (s) => setState(() => _plan = _plan.copyWith(steps: s)),
+            onChanged: (s) => setState(
+              () => _plan = _plan.copyWith(steps: s),
+            ),
           ),
         ),
+
+        // Reminder settings
         MomentSection(
-          title: AppLocalizations.of(context).reminders,
+          title: l10n.reminders,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _label(AppLocalizations.of(context).headsUpBefore),
+              _label(l10n.headsUpBefore),
               ChoiceChips<int>(
                 options: const [15, 30, 45, 60],
                 selected: _plan.windDownLeadMinutes,
                 onSelected: (v) => setState(
-                  () => _plan = _plan.copyWith(windDownLeadMinutes: v),
+                  () => _plan = _plan.copyWith(
+                    windDownLeadMinutes: v,
+                  ),
                 ),
-                labelOf: (v) => AppLocalizations.of(context).minutesShort(v),
+                labelOf: (v) => l10n.minutesShort(v),
               ),
               const SizedBox(height: 16),
-              _label(AppLocalizations.of(context).secondReminder),
+              _label(l10n.secondReminder),
               ChoiceChips<int>(
                 options: const [0, 5, 10, 15, 30],
                 selected: _plan.secondReminderMinutes,
                 onSelected: (v) => setState(
-                  () => _plan = _plan.copyWith(secondReminderMinutes: v),
+                  () => _plan = _plan.copyWith(
+                    secondReminderMinutes: v,
+                  ),
                 ),
                 labelOf: (v) => v == 0
-                    ? AppLocalizations.of(context).off
-                    : AppLocalizations.of(context).afterMinutes(v),
+                    ? l10n.off
+                    : l10n.afterMinutes(v),
               ),
             ],
           ),
-          note: AppLocalizations.of(context).remindersNote,
+          note: l10n.remindersNote,
         ),
+
+        // Blocking end settings
         MomentSection(
-          title: AppLocalizations.of(context).whenBlockingEnds,
+          title: l10n.whenBlockingEnds,
           child: ChoiceChips<EveningEnd>(
             options: EveningEnd.values,
             selected: _plan.end,
-            onSelected: (v) => setState(() => _plan = _plan.copyWith(end: v)),
-            labelOf: (v) => eveningEndLabel(AppLocalizations.of(context), v),
+            onSelected: (v) => setState(
+              () => _plan = _plan.copyWith(end: v),
+            ),
+            labelOf: (v) => eveningEndLabel(l10n, v),
           ),
           note: strict
-              ? AppLocalizations.of(context).strictOvernight
-              : AppLocalizations.of(context).liftsAtBedtime,
+              ? l10n.strictOvernight
+              : l10n.liftsAtBedtime,
         ),
+
+        // Sprint 6: Scheduled time slots for each activity
         if (preview != null && steps.isNotEmpty)
           MomentSection(
-            title: AppLocalizations.of(context).yourWeekdayEvening(
-              localizedWeekday(context, preview.day.weekday),
+            title: l10n.yourWeekdayEvening(
+              localizedWeekday(
+                context,
+                preview.day.weekday,
+              ),
             ),
-            child: _timeline(preview.times, strict),
+            child: _scheduledTimeline(
+              preview.times,
+              strict,
+            ),
           ),
       ],
     );
   }
 
-  Widget _timeline(EveningTimes times, bool strict) {
-    final clock = stepClock(times.blockStart, _plan.steps);
+  /// Sprint 6:
+  /// Display routine activities in separate scheduled time slots,
+  /// while preserving the original reminder and bedtime information.
+  Widget _scheduledTimeline(
+    EveningTimes times,
+    bool strict,
+  ) {
+    final l10n = AppLocalizations.of(context);
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Existing wind-down reminder
         TimelineRow(
           time: formatTime(times.windDown),
-          title: AppLocalizations.of(context).headsUp,
-          detail: AppLocalizations.of(context).headsUpDetail,
+          title: l10n.headsUp,
+          detail: l10n.headsUpDetail,
         ),
-        for (var i = 0; i < _plan.steps.length; i++)
-          TimelineRow(
-            time: formatTime(clock[i]),
-            title: _plan.steps[i].title,
-            detail: i == 0
-                ? AppLocalizations.of(context).blockingStartsHere
-                : localizedDuration(
-                    AppLocalizations.of(context),
-                    stepMinutes(_plan.steps[i]),
-                  ),
-          ),
+
+        const SizedBox(height: 12),
+
+        // New scheduled routine activity cards
+        ScheduledRoutineSlots(
+          start: times.blockStart,
+          steps: _plan.steps,
+        ),
+
+        const SizedBox(height: 12),
+
+        // Existing bedtime and blocking information
         TimelineRow(
           time: formatTime(times.bedtime),
           title: strict
-              ? AppLocalizations.of(context).bedtime
-              : AppLocalizations.of(context).bedtimeBlockingEnds,
+              ? l10n.bedtime
+              : l10n.bedtimeBlockingEnds,
           detail: strict
-              ? AppLocalizations.of(context).blockingStaysUntilScan
+              ? l10n.blockingStaysUntilScan
               : null,
           last: true,
         ),
@@ -241,6 +312,12 @@ class _EveningScreenState extends State<EveningScreen> {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text, style: RestType.sans(14, weight: FontWeight.w600)),
+    child: Text(
+      text,
+      style: RestType.sans(
+        14,
+        weight: FontWeight.w600,
+      ),
+    ),
   );
 }
